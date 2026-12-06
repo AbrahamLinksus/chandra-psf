@@ -921,14 +921,14 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/domain/reportTypes.ts, src/domain/metrics/period.ts, src/domain/metrics/advisorReport.ts, src/domain/metrics/advisorMatrix.ts, src/domain/metrics/problems.ts, src/domain/metrics/bands.ts, src/domain/metrics/rates.ts, src/domain/metrics/advisorScore.ts, src/domain/metrics/overview.ts, src/domain/metrics/trend.ts, src/domain/time.ts, src/domain/constants.ts, src/features/admin-overview/categoryBand.ts, tests/unit/domain/metrics/**, tests/unit/admin-overview/metrics.test.ts
 - Context: SPEC US-33, US-34, US-35, F-5 (metric definitions + advisor score), F-11 steps 3–5 and 8, §5 F-11 rows, §5.1 S-31 S-32 S-33 S-36 S-37 · LLD-phase2 §28.1, §28.2 · files: src/domain/metrics/*, src/domain/types.ts, src/domain/time.ts
 - Why separate: the shared calculation both the server and every screen use; the Overview's numbers must stay byte-for-byte the same, so it gets its own review before anything builds on it.
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] `resolvePeriod` on 6 Dec 2026: 30d → 7 Nov – 6 Dec, previous 8 Oct – 6 Nov; 90d → 8 Sep – 6 Dec, previous 10 Jun – 7 Sep; 365d → 7 Dec 2025 – 6 Dec 2026; custom 1–31 Oct → previous 31 Aug – 30 Sep; to = 10 Dec → `future`; from > to → `order`; 1,097 days → `too_long`
-  - [ ] `bucketsFor`: 30 days → 30 day buckets; 8 Sep – 6 Dec → 13 week buckets, the first "8–13 Sep" clipped, weeks start Monday; 365 days → 13 month buckets with Dec 2025 and Dec 2026 partial; 31 days → day, 32 → week, 92 → week, 93 → month
-  - [ ] S-31 fixture reproduces Score 82 vs 74 (Δ 8), behaviour 4.3 vs 4.0, on time 80 % vs 75 %, satisfaction 4.1 vs 4.2, links 20 / 20, responses 15 / 12, rate 75 % vs 60 %, low ratings 2 vs 3, callbacks 2 vs 1, alerts raised 2, resolved 1; S-32 fixture gives links 4, responses 0, rate 0 % with previous null, every other number null and `delta` null; S-33 one response → `weightedScore` 78 while `advisorScore` stays null (minimum 3)
-  - [ ] `matrixBand`: Score 75 / 74 / 50 / 49 → good / fair / fair / poor; avg 4.0 → good, 3.9 → fair; Responses and Low ratings → none; a service date of 28 Nov lands in the Nov 2026 column (S-36)
-  - [ ] Equality: on one `AnalyticsInput` with ≥ 3 responses, the report's core numbers, responses and response rate equal the Overview's advisor row and rate for the same advisor and dates; every existing Overview metric test passes unchanged
-- Result: —
+  - [x] `resolvePeriod` on 6 Dec 2026: 30d → 7 Nov – 6 Dec, previous 8 Oct – 6 Nov; 90d → 8 Sep – 6 Dec, previous 10 Jun – 7 Sep; 365d → 7 Dec 2025 – 6 Dec 2026; custom 1–31 Oct → previous 31 Aug – 30 Sep; to = 10 Dec → `future`; from > to → `order`; 1,097 days → `too_long`
+  - [x] `bucketsFor`: 30 days → 30 day buckets; 8 Sep – 6 Dec → 13 week buckets, the first "8–13 Sep" clipped, weeks start Monday; 365 days → 13 month buckets with Dec 2025 and Dec 2026 partial; 31 days → day, 32 → week, 92 → week, 93 → month
+  - [x] S-31 fixture reproduces Score 82 vs 74 (Δ 8), behaviour 4.3 vs 4.0, on time 80 % vs 75 %, satisfaction 4.1 vs 4.2, links 20 / 20, responses 15 / 12, rate 75 % vs 60 %, low ratings 2 vs 3, callbacks 2 vs 1, alerts raised 2, resolved 1; S-32 fixture gives links 4, responses 0, rate 0 % with previous null, every other number null and `delta` null; S-33 one response → `weightedScore` 78 while `advisorScore` stays null (minimum 3)
+  - [x] `matrixBand`: Score 75 / 74 / 50 / 49 → good / fair / fair / poor; avg 4.0 → good, 3.9 → fair; Responses and Low ratings → none; a service date of 28 Nov lands in the Nov 2026 column (S-36)
+  - [x] Equality: on one `AnalyticsInput` with ≥ 3 responses, the report's core numbers, responses and response rate equal the Overview's advisor row and rate for the same advisor and dates; every existing Overview metric test passes unchanged
+- Result: approved 2026-12-06 · 5/5 goals · period/bucket/report/matrix/problems maths in src/domain, Overview numbers proven unchanged · review 0 major, 4 minor · cov 99 % · encoding fix (ASCII comments)
 
 ### T-46 · Advisor report and matrix queries, RPC and scope
 - Owner: backend-coder

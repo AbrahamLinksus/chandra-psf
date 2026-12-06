@@ -14,8 +14,8 @@
 | Runners | on |
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
-| Milestone | M7 · Advisor performance reports (CR-3) — 0/7 |
-| Next step | M7: T-45 (report calculations) → T-46 (RPC + scope) → T-47 (report page) → T-48 ∥ T-49 (matrix + 30-day fix ∥ print) → T-50 ∥ T-51 (tests). Then M7-docs and the milestone card. Run checks with VITEST_MAX_WORKERS=6. |
+| Milestone | M7 · Advisor performance reports (CR-3) — 1/7 |
+| Next step | M7: T-46 (getAdvisorReport/getAdvisorMatrix RPC + scope; feed alerts as ReportInput.alerts, map erased customer to "") → T-47 → T-48 ∥ T-49 → T-50 ∥ T-51 → M7-docs. Checks with VITEST_MAX_WORKERS=6. Agents must write ASCII-only comments (Windows encoding bug hit 3 times). |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |
