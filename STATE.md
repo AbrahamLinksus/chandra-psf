@@ -7,7 +7,7 @@
 | Problem | Mobile-first post-service feedback (PSF) system for Chandra Honda: WhatsApp links → step form → admin analytics + alerts. Demo phase = clickable UI on mock data, built to become fully interactive later. |
 | Repo | AbrahamLinksus/chandra-psf (public) |
 | Local folder | C:/Users/Jake/chandraProject (Windows 11, Git Bash; worktrees in C:/Users/Jake/chandraProject-wt/; start sessions in C:/Users/Jake/chandraProject) |
-| Status | Paused (M7 complete) |
+| Status | Complete |
 | Stage | 7 Build — M7 approved (D-59) |
 | Design | one design step (one Next.js app, no outside services) |
 | Plugin | dev-team-setup 1.1.0 |
@@ -15,7 +15,7 @@
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
 | Milestone | M7 · Advisor performance reports (CR-3) — done |
-| Next step | Optional: T-52 LLD split (D-60, small docs task). Owner: add Production env vars on Vercel (production build fails with ZodError until then); look at the advisor reports on the demo Preview (wip/demo-v2). Then any new /setup-project fix or add. |
+| Next step | Nothing open. Owner: add Production env vars on Vercel (production build fails with ZodError until then). Later work: `/setup-project fix` or `add`; Known minors list. |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |

@@ -1021,8 +1021,8 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: .devteam/scopes.json, docs/LLD-phase2.md, docs/LLD-phase2-reports.md
 - Context: D-60 · the architect's ready plan in the M7-docs results (LLD-phase2-reports.md split steps)
 - Why separate: docs-only housekeeping after M7.
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] .devteam/scopes.json architect write list includes docs/LLD-phase2-*.md (D-60)
-  - [ ] s28 moved verbatim to docs/LLD-phase2-reports.md with the same section numbers; docs/LLD-phase2.md keeps a one-line pointer and is <= 400 lines; cross-refs (HLD, ARCHITECTURE, WALKTHROUGH headers "s15-s27") updated
-- Result: —
+  - [x] .devteam/scopes.json architect write list includes docs/LLD-phase2-*.md (D-60)
+  - [x] s28 moved verbatim to docs/LLD-phase2-reports.md with the same section numbers; docs/LLD-phase2.md keeps a one-line pointer and is <= 400 lines; cross-refs (HLD, ARCHITECTURE, WALKTHROUGH headers "s15-s27") updated
+- Result: approved 2026-12-06 · s28 in docs/LLD-phase2-reports.md (136 lines); LLD-phase2 387 design lines (439 with changelog); HLD/ARCHITECTURE/WALKTHROUGH refs updated; architect scope += docs/LLD-phase2-*.md
