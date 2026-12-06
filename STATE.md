@@ -7,15 +7,15 @@
 | Problem | Mobile-first post-service feedback (PSF) system for Chandra Honda: WhatsApp links → step form → admin analytics + alerts. Demo phase = clickable UI on mock data, built to become fully interactive later. |
 | Repo | AbrahamLinksus/chandra-psf (public) |
 | Local folder | C:/Users/Jake/chandraProject (Windows 11, Git Bash; worktrees in C:/Users/Jake/chandraProject-wt/; start sessions in C:/Users/Jake/chandraProject) |
-| Status | In progress (CR-3 open) |
-| Stage | 8 Handover (phase 2 + CR-2) |
+| Status | In progress (M7) |
+| Stage | 7 Build (M7, CR-3) |
 | Design | one design step (one Next.js app, no outside services) |
 | Plugin | dev-team-setup 1.1.0 |
 | Runners | on |
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
-| Milestone | M5 done · M6 (CR-2 questionnaire v2) done: T-37r, T-38..T-42, T-43r |
-| Next step | CR-3 advisor performance report (D-54) open on wip/CR-3: planner SPEC/HLD → architect LLD → what-changes card → re-plan → merge → build. Approvals held while CR-3 is open. |
+| Milestone | M7 · Advisor performance reports (CR-3) — 0/7 |
+| Next step | M7: T-45 (report calculations) → T-46 (RPC + scope) → T-47 (report page) → T-48 ∥ T-49 (matrix + 30-day fix ∥ print) → T-50 ∥ T-51 (tests). Then M7-docs and the milestone card. Run checks with VITEST_MAX_WORKERS=6. |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |
