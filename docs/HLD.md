@@ -16,7 +16,7 @@ Turn the browser-only demo into the dealership's production system: one shared s
 | Vercel Cron (machine) | Daily clean-up (US-31) |
 
 ## Scope
-- In: SPEC phase 2 (31 production stories), go-live gate §12.1.
+- In: SPEC phase 2 (31 production stories), go-live gate §12.1; CR-3 adds US-33 – US-36 (advisor reports, section below).
 - Out: SPEC §11 (email/SMS, DMS, WhatsApp API, custom domain at launch, bulk export, 2FA).
 
 ## Success metrics
@@ -100,6 +100,54 @@ Polling, not push: every 30 s (`NEXT_PUBLIC_POLL_SECONDS`) only while the tab is
 | M3 | Empty system you can sign into | Schema + migration, server data access + RPC, auth/sessions/lockout, branches, advisors, users, setup script, proxy; deployed on free plans |
 | M4 | Support → customer loop across devices | Job card entry, hashed links with resend, public form on any phone, alerts, polling |
 | M5 | Admin console, privacy, clean-up, go-live readiness | Scoped analytics/alerts/responses/audit, customer search/export/erase, daily cron, DEPLOY.md, demo code removed, gate checks |
+
+| M7 | Advisor reports (CR-3, D-54) | An admin opens any advisor of their scope, picks 7 days – 12 months or custom dates and sees numbers vs the previous period, trend, category cards and flagged responses; Matrix of advisors × months coloured by score band; clean print / PDF |
+
+## CR-3 · Advisor reports (analytics extension, no new tables)
+Goal: a numeric per-advisor performance report over days, weeks or months (client request, D-54). Scope in: SPEC US-33 – US-36, F-11, S-31 – S-38. Scope out (unchanged non-goals plus): stored or scheduled reports, emailed PDFs, a Matrix print layout, bulk export, new tables or materialised totals.
+
+Success metrics: report and Matrix answer < 2 s for any period up to 3 years / 24 months, all branches (SPEC §9); every number equals the Overview's number for the same advisor and dates (same metric functions); zero out-of-scope data in any response (S-34).
+
+| Module | Responsibility | Talks to |
+|---|---|---|
+| Domain metrics (extend `src/domain/metrics`) | Pure functions: period resolution (presets 7/30/90/365 days, previous same-length period), bucket choice (day ≤ 31 d, week ≤ 92 d, month), per-advisor report (core, volume, problems, category scores, flagged list) and the advisors × months matrix, reusing the existing score, category and response-rate functions (no 3-response minimum here); score band function (≥ 75 / 50–74 / < 50) shared with the Overview cards | — (pure) |
+| Server analytics repo (extend) | Load the advisor's (or the scope's) job cards, visits, live responses and alerts for the period and the previous period by **service date**, apply the branch `Scope` predicate (LLD §19), return the report / matrix shapes; unknown or out-of-scope advisor → `NOT_FOUND` | Neon |
+| RPC (`/api/rpc/analytics/advisorReport`, `…/advisorMatrix`, names for the architect) | Admin-only (support → 403), zod input (advisor id, period or from/to, months, branch, metric), session + scope as every admin call | Server analytics repo |
+| Data access interface + client hook | New methods on the analytics part of `DataAccess`; TanStack Query hooks with the G-6 refresh rule | RPC |
+| Feature `admin-advisor-reports` (new screens) | Tabs Matrix / Advisor report, pickers in the URL, headline groups, trend chart, category cards + side panel reused from T-44, flagged list, Matrix table, print stylesheet | Data access |
+| Admin shell + Overview (small changes) | "Advisor reports" menu item; advisor name links in the Overview Advisor performance table | — |
+
+Data flow:
+```mermaid
+flowchart LR
+  OV[Overview advisor table: name link] --> RP
+  NAV[Admin menu: Advisor reports] --> MX
+  subgraph Browser[Admin browser]
+    MX[Matrix tab: metric, months, branch] -- tap name/cell --> RP[Advisor report: period picker]
+    RP -- Print --> PR[Print layout: A4, no names]
+  end
+  MX -- advisorMatrix --> RPC[/RPC: session, admin role, Scope, zod/]
+  RP -- advisorReport --> RPC
+  RPC --> REPO[Server analytics repo: rows by service date, scope predicate]
+  REPO --> DB[(Neon: job_cards, visits, responses, alerts — existing tables)]
+  REPO --> DM[Domain metrics: period, buckets, scores, bands]
+  DM --> RPC
+```
+(Source also in `.results/hld/hld.mmd`.)
+
+Story → module mapping:
+| Story | Modules |
+|---|---|
+| US-33 period numbers vs previous | Domain metrics, Server analytics repo, RPC, Data access, Feature screens |
+| US-34 trend, category cards, flagged list | Domain metrics, Server analytics repo, Feature screens (T-44 card grid + side panel reused) |
+| US-35 Matrix | Domain metrics (matrix, bands), Server analytics repo, RPC, Feature screens |
+| US-36 print, navigation, scope | Feature screens (print stylesheet), Admin shell + Overview, RPC (scope, 403 / NOT_FOUND) |
+
+Risks & assumptions (CR-3):
+- Computing in TypeScript over raw rows (as the Overview does) for a 24-month all-branches Matrix may approach the 2 s target; measure on preview data, then move the per-month aggregation into SQL or add an index on `job_cards (branch, advisor, service_date)` (a migration, architect's call; no new table).
+- The report and the Overview must agree to the digit: both must call the same metric functions; only the 3-response minimum differs (Overview ranking keeps it, SPEC F-5).
+- Browser print differs between Chrome and Safari; the print layout is checked by a screenshot of the print media in Chrome only *(assumed)*.
+- Personal data: the screen list shows customer names (as Responses does); the print layout drops names and phones, so a saved PDF holds no customer identity.
 
 ## Risks & assumptions
 - Vercel Hobby forbids commercial use: real customers only on Pro (already the gate).

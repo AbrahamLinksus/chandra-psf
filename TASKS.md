@@ -16,7 +16,7 @@ scope guard enforces it). `Frozen:` lists the shared code the foundation builds;
 task that claims a frozen path itself may change it. Work that touches every feature is one
 wire-up task at the end, not an edit inside each feature.
 
-Size: phase 1 medium (cap 15) · 12 tasks, all Done · phase 2 (CR-1) large (cap 30) · 31 tasks (one over: see T-18 `Why separate`) · CR-2: +T-37r review fixes, +4 tasks T-38…T-41 (each with `Why separate`) · production gate: `docs/PRODUCTION.md`
+Size: phase 1 medium (cap 15) · 12 tasks, all Done · phase 2 (CR-1) large (cap 30) · 31 tasks (one over: see T-18 `Why separate`) · CR-2: +T-37r review fixes, +4 tasks T-38…T-41 (each with `Why separate`) · CR-3: +7 tasks T-45…T-51 in M7 (each with `Why separate`) · production gate: `docs/PRODUCTION.md`
 
 Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/app/providers.tsx, src/app/globals.css, src/app/admin/layout.tsx, src/app/support/layout.tsx, src/components/ui/**, src/components/shared/**, src/hooks/**, src/data/access/**, src/data/remote/**, src/domain/types.ts, src/domain/schemas.ts, src/domain/questionnaire.ts, src/domain/answers.ts, src/domain/time.ts, src/domain/visitStatus.ts, src/domain/constants.ts, src/domain/visibility.ts, src/domain/alertRules.ts, src/domain/roles.ts, src/domain/jobCardInput.ts, src/domain/models.ts, src/domain/passwordPolicy.ts, src/domain/retention.ts, src/domain/erasure.ts, src/config/env.ts, src/server/env.ts, src/server/log.ts, src/server/ctx.ts, src/server/scope.ts, src/server/audit.ts, src/server/tokens.ts, src/server/rateLimit.ts, src/server/erasure.ts, src/server/csv.ts, src/server/createServerDataAccess.ts, src/server/db/**, src/server/auth/**, src/server/rpc/index.ts, src/app/api/rpc/**, src/proxy.ts, drizzle/**, drizzle.config.ts, vercel.json, scripts/migrate.ts, scripts/admin.ts, tests/support/**, gate configs (tsconfig.json; eslint.config.mjs; prettier config; .dependency-cruiser.cjs; vitest.config.ts; playwright.config.ts; postcss.config.mjs; components.json; scripts/check.sh; .env.example)
 
@@ -909,3 +909,108 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
   - [x] Clicking/tapping a card (keyboard accessible) opens a side panel (full screen on phone) with that category's questions and answer bars, the same data and follow-up breakdown as today; Close and Esc return focus to the card
   - [x] Trend chart, KPI tiles, advisor table, filters and all numbers are unchanged; the empty state ("No responses for these filters") still works; existing overview tests pass (updated only for the new layout)
 - Result: approved 2026-12-06 · 3/3 goals · card grid 3/2/1 with band-coloured bars + question count, side panel with focus return · review 1 major (focus) fixed · pw 200/200, unit 55/55
+
+## M7 · Advisor performance reports (CR-3)
+
+> CR-3 (D-54): per-advisor report (period vs previous same-length period, day/week/month trend, category cards, flagged responses), Matrix tab (advisors × months, score bands) and a print/PDF layout; computed from existing tables, no migration. Owner decisions on the card: the Overview ranking keeps its 3-response minimum, reports and Matrix have none; `getAdvisorReport` / `getAdvisorMatrix` go on the existing `AnalyticsRepo` (frozen `src/data/access/repos/analytics.ts` and `tests/support/fakeDataAccess.ts` claimed by T-46 only); the Overview's "Last 30 days" default becomes exactly 30 days (in T-48).
+> Order: T-45 → T-46 → T-47 → (T-48 ∥ T-49) → (T-50 ∥ T-51). Backend lands first. T-48 and T-49 have disjoint files: T-48 owns `matrix/**`, the Matrix route, nav and the Overview files; T-49 owns `print/**`, `report/**`, `shared/**`, `AdminShell` and `globals.css`. "Today" in the examples is Sunday 6 Dec 2026.
+
+### T-45 · Advisor report and matrix metrics (pure domain)
+- Owner: backend-coder
+- Depends on: T-44
+- Files: src/domain/reportTypes.ts, src/domain/metrics/period.ts, src/domain/metrics/advisorReport.ts, src/domain/metrics/advisorMatrix.ts, src/domain/metrics/problems.ts, src/domain/metrics/bands.ts, src/domain/metrics/rates.ts, src/domain/metrics/advisorScore.ts, src/domain/metrics/overview.ts, src/domain/metrics/trend.ts, src/domain/time.ts, src/domain/constants.ts, src/features/admin-overview/categoryBand.ts, tests/unit/domain/metrics/**, tests/unit/admin-overview/metrics.test.ts
+- Context: SPEC US-33, US-34, US-35, F-5 (metric definitions + advisor score), F-11 steps 3–5 and 8, §5 F-11 rows, §5.1 S-31 S-32 S-33 S-36 S-37 · LLD-phase2 §28.1, §28.2 · files: src/domain/metrics/*, src/domain/types.ts, src/domain/time.ts
+- Why separate: the shared calculation both the server and every screen use; the Overview's numbers must stay byte-for-byte the same, so it gets its own review before anything builds on it.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `resolvePeriod` on 6 Dec 2026: 30d → 7 Nov – 6 Dec, previous 8 Oct – 6 Nov; 90d → 8 Sep – 6 Dec, previous 10 Jun – 7 Sep; 365d → 7 Dec 2025 – 6 Dec 2026; custom 1–31 Oct → previous 31 Aug – 30 Sep; to = 10 Dec → `future`; from > to → `order`; 1,097 days → `too_long`
+  - [ ] `bucketsFor`: 30 days → 30 day buckets; 8 Sep – 6 Dec → 13 week buckets, the first "8–13 Sep" clipped, weeks start Monday; 365 days → 13 month buckets with Dec 2025 and Dec 2026 partial; 31 days → day, 32 → week, 92 → week, 93 → month
+  - [ ] S-31 fixture reproduces Score 82 vs 74 (Δ 8), behaviour 4.3 vs 4.0, on time 80 % vs 75 %, satisfaction 4.1 vs 4.2, links 20 / 20, responses 15 / 12, rate 75 % vs 60 %, low ratings 2 vs 3, callbacks 2 vs 1, alerts raised 2, resolved 1; S-32 fixture gives links 4, responses 0, rate 0 % with previous null, every other number null and `delta` null; S-33 one response → `weightedScore` 78 while `advisorScore` stays null (minimum 3)
+  - [ ] `matrixBand`: Score 75 / 74 / 50 / 49 → good / fair / fair / poor; avg 4.0 → good, 3.9 → fair; Responses and Low ratings → none; a service date of 28 Nov lands in the Nov 2026 column (S-36)
+  - [ ] Equality: on one `AnalyticsInput` with ≥ 3 responses, the report's core numbers, responses and response rate equal the Overview's advisor row and rate for the same advisor and dates; every existing Overview metric test passes unchanged
+- Result: —
+
+### T-46 · Advisor report and matrix queries, RPC and scope
+- Owner: backend-coder
+- Depends on: T-45
+- Files: src/server/repos/analytics.ts, src/server/repos/analyticsRows.ts, src/server/rpc/analytics.ts, src/data/access/repos/analytics.ts, tests/support/fakeDataAccess.ts, tests/unit/server/analytics/**, tests/unit/server/scope-matrix/scopeMatrix.test.ts
+- Context: SPEC US-33, US-35, US-36 (scope), US-29, F-11 edge cases, §5.1 S-34 S-35 S-37 · LLD-phase2 §19, §28.3, §28.4, §28.5 · files: src/server/repos/analytics.ts, src/server/rpc/analytics.ts, src/server/scope.ts, src/data/access/repos/analytics.ts
+- Why separate: the only task that changes the frozen access contract (owner-approved) and the server scope; the screens build on its methods.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `analytics.getAdvisorReport(id, period)` and `analytics.getAdvisorMatrix({ months, metric, branchId })` exist on `AnalyticsRepo`, the RPC registry and the fake data access; zod rejects months other than 6 / 12 / 24 and unknown metrics; a period over 3 years → VALIDATION "Choose a period of at most 3 years"
+  - [ ] Scope on a two-branch PGlite fixture: Tambaram admin asking for Suresh (Velachery) → NOT_FOUND "Not found", same reply as an unknown id; support → FORBIDDEN; a branch admin's `branchId` never widens the Matrix; the main admin's Matrix with no branch shows both branches; the scope-matrix rows of LLD §28.5 are added and the whole matrix passes (S-34)
+  - [ ] Deleted and erased: deleting one of Suresh's 15 responses → responses 14, rate 70 %; restoring → 15 / 75 %; an erased customer's response still counts and comes back with `customerName` null (S-37); phone and reg. no are never in the reply
+  - [ ] Deactivated advisor Vijay (last card 18 Nov) is reportable for 8 Sep – 6 Dec (9 links, 7 responses, Score 64); in the Matrix he appears for Last 12 and Last 6 months and is absent when no shown month has his links (S-35)
+  - [ ] Measured on a seeded set of 24 months × 2 branches: a 24-month all-branches Matrix and a 365-day report return under 1.5 s p95 locally; the numbers are written in the Result (index trigger LLD §28.4)
+- Result: —
+
+### T-47 · Advisor report page (shared category cards moved)
+- Owner: frontend-coder
+- Depends on: T-46
+- Files: src/features/admin-advisor-reports/report/**, src/features/admin-advisor-reports/shared/**, src/app/admin/reports/advisors/[advisorId]/page.tsx, src/components/shared/categories/**, src/components/shared/scoreBandClasses.ts, src/lib/advisorReportHref.ts, src/features/admin-overview/**, tests/unit/admin-advisor-reports/report/**, tests/unit/admin-overview/**, tests/e2e/admin-overview/**
+- Context: SPEC US-33, US-34, F-11 steps 1–7, §5.1 S-31 S-32 S-33 · LLD-phase2 §28.6 (routes, URL state, hooks, components, T-44 reuse) · files: docs/wireframes/admin-advisor-report.html, src/features/admin-overview/*, src/hooks/useFiltersFromUrl.ts, src/hooks/useRepoQuery.ts · read node_modules/next/dist/docs (dynamic route params) first
+- Why separate: the main new screen; it also moves the T-44 category grid, panel and question bars to `src/components/shared/categories/`, which the Overview must survive unchanged.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `/admin/reports/advisors/<Suresh>` (default Last 30 days) shows "7 Nov – 6 Dec 2026 · Compared with 8 Oct – 6 Nov 2026" and the S-31 numbers in Core / Volume / Problems groups: "82 /100 · 15 responses ▲ 8" green, satisfaction "4.1 ▼ 0.1" red, Responses "15 ▲ 3" grey, Callbacks "2 ▲ 1" red, Alerts resolved "1 of 2"; the period lives in the URL (`?period=` or `?from=&to=`) and a copied link reopens the same report
+  - [ ] Period picker switches 7 d / 30 d / 3 m / 12 m / Custom; custom to = 10 Dec 2026 shows "The end date can't be in the future" without a request; the trend draws Score as a line with gaps and Responses as bars by day / week / month (30 / 13 / 13 buckets for 30d / 90d / 365d)
+  - [ ] The five category cards for Suresh only, with "· n responses", open the same side panel as the Overview; the flagged list shows JC-24-1042 (Resolved) · JC-24-1063 (No alert) · JC-24-1071 (Open), each opening `/admin/responses/<id>`; "Erased customer" for an erased one; advisor picker lists inactive advisors under "Inactive" and keeps the period
+  - [ ] S-32 Karthik Last 7 days: Links 4 ▲ 4, Responses 0, Rate 0 % with no arrow, everything else "—" with "No responses in this period"; S-33 Arun "78 /100 · 1 response"; an out-of-scope or unknown advisor → "Not found"
+  - [ ] Overview after the move: same markup and numbers, existing Overview unit and e2e tests pass; 360 px and 1440 px screenshots of the report in `.results/T-47/`
+- Result: —
+
+### T-48 · Matrix tab, "Advisor reports" menu, Overview links and 30-day default
+- Owner: frontend-coder
+- Depends on: T-47
+- Files: src/features/admin-advisor-reports/matrix/**, src/app/admin/reports/advisors/page.tsx, src/components/shared/adminNav.ts, src/features/admin-overview/AdvisorTable.tsx, src/features/admin-overview/OverviewBlocks.tsx, src/hooks/useFiltersFromUrl.ts, src/domain/metrics/filters.ts, tests/unit/admin-advisor-reports/matrix/**, tests/unit/admin-overview/**, tests/unit/hooks/**, tests/unit/domain/metrics/filters.test.ts
+- Context: SPEC US-35, US-36 (navigation), F-5 block 4, F-11 steps 1 and 8, §7 Navigation, §5.1 S-34 S-36 · LLD-phase2 §28.6 (routes, URL state, MatrixTable, nav, Overview link) · files: docs/wireframes/admin-advisor-matrix.html, src/features/admin-advisor-reports/shared/*, src/lib/advisorReportHref.ts, src/components/shared/adminNav.ts
+- Why separate: a second screen plus the entry points; disjoint from T-49 so both run after T-47.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] "Advisor reports" sits right after Overview in the sidebar and under More on mobile, and opens `/admin/reports/advisors` on the Matrix tab; `?tab=report` shows "Choose an advisor" with the picker
+  - [ ] S-36 (Velachery, Score, Last 6 months): Suresh Oct "74 · 12" amber, Nov "82 · 14" green; Karthik Oct "50 · 4" amber, Nov "49 · 5" red, Dec "—" uncoloured; metric Responses shows uncoloured counts; the legend explains the bands; tapping Suresh's Nov cell opens his report for 1 – 30 Nov 2026; default sort Whole period high → low, "—" last
+  - [ ] Main admin: Branch filter, rows "Suresh · Velachery" and "Anand · Tambaram" on All branches; a branch admin has no Branch filter and only their advisors (S-34); at 360 px the table scrolls sideways with the advisor column fixed; "No advisors in this branch yet" when empty
+  - [ ] Overview filtered 1 – 30 Nov 2026: tapping "Suresh" in Advisor performance (table and phone card) opens his report for 1 – 30 Nov 2026 compared with 2 – 31 Oct 2026; Arun still shows "—" there (3-response minimum kept)
+  - [ ] Decision 3: the Overview's default "Last 30 days" is exactly 30 days (`from = to − 29`) in `useFiltersFromUrl` and `defaultFilters`: on 6 Dec 2026 it shows 7 Nov – 6 Dec, the same range as the report's 30-day preset; tests that pinned 31 days are updated; 360 px and 1440 px screenshots of the Matrix in `.results/T-48/`
+- Result: —
+
+### T-49 · Print / Save as PDF layout of the advisor report
+- Owner: frontend-coder
+- Depends on: T-47
+- Files: src/features/admin-advisor-reports/print/**, src/features/admin-advisor-reports/report/**, src/features/admin-advisor-reports/shared/**, src/components/shared/AdminShell.tsx, src/app/globals.css, tests/unit/admin-advisor-reports/print/**
+- Context: SPEC US-36, F-11 step 9, §5.1 S-38 · LLD-phase2 §28.6 (Print) · files: docs/wireframes/admin-advisor-report-print.html, src/features/admin-advisor-reports/report/* · read node_modules/next/dist/docs (metadata / title) first
+- Why separate: CSS-only print path that touches the shared admin shell and global stylesheet; disjoint from T-48.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] "Print" calls the browser print; in print media there is no sidebar, bottom bar, tabs, pickers, buttons or on-screen flagged list; A4 portrait with 12 mm margins, black on white
+  - [ ] S-38: header "Advisor report · Suresh · Velachery", "7 Nov – 6 Dec 2026 · compared with 8 Oct – 6 Nov 2026", "Printed 6 Dec 2026, 14:05 IST by Meena" (time taken at print); numbers table rows "Score /100 · 82 · 74 · +8" and "Avg overall satisfaction · 4.1 · 4.2 · −0.1"; the trend chart at a fixed size; category scores as a 5-row table
+  - [ ] Printed flagged table lists JC-24-1042, JC-24-1063, JC-24-1071 with low ratings, callback slot and alert status, and contains no customer name or phone number (unit test on the print blocks)
+  - [ ] Page title "Advisor report – Suresh – 7 Nov–6 Dec 2026" (suggested PDF name); the screen view is unchanged; a print-media screenshot in `.results/T-49/`
+- Result: —
+
+### T-50 · Advisor report scenario tests S-31 – S-38 (regression)
+- Owner: tester
+- Depends on: T-46, T-48, T-49
+- Files: tests/unit/server/analytics/advisorReportScenarios.test.ts, tests/unit/domain/metrics/advisorReportScenarios.test.ts
+- Context: SPEC §5.1 S-31 to S-38, F-11, F-5 · LLD-phase2 §28.2, §28.3, §28.5 · files: tests/unit/server/analytics/*, tests/unit/domain/metrics/*, tests/support/*
+- Why separate: independent check of every CR-3 scenario against the server on PGlite, written by someone other than the coders.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] S-31, S-32, S-33, S-35, S-36 and S-37 numbers reproduced through `getAdvisorReport` / `getAdvisorMatrix` on one PGlite fixture (two branches, dates as in SPEC §5.1)
+  - [ ] Regression: for Suresh with ≥ 3 responses, the report's Score, behaviour, on time, satisfaction, responses and response rate equal the Overview's numbers for the same dates; the Matrix's Nov cell equals the report for 1 – 30 Nov
+  - [ ] S-34 scope: Tambaram admin → NOT_FOUND for Suresh, support → FORBIDDEN, and no Velachery advisor name appears in any Tambaram reply
+- Result: —
+
+### T-51 · e2e: advisor reports end to end
+- Owner: tester
+- Depends on: T-48, T-49
+- Files: tests/e2e/advisor-reports/**
+- Context: SPEC US-33 to US-36, F-11, §5.1 S-32 S-34 S-36 S-38 · LLD-phase2 §28.6 · files: tests/e2e/admin-overview/*, tests/support/*
+- Why separate: the browser-level path across menu, Matrix, report, Overview link and print; runs beside T-50 (no shared files).
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Admin: menu "Advisor reports" → Matrix → tap an advisor's month cell → report for that month → switch to Last 3 months → trend by week; Overview advisor name → report with the Overview's dates
+  - [ ] Branch admin of Tambaram opening a Velachery advisor's report URL sees "Not found"; support opening `/admin/reports/advisors` sees "You don't have access to this page" (S-34)
+  - [ ] Print media emulation on the report hides navigation and shows the print header and the flagged table without customer names (S-38); 360 px and 1440 px screenshots of report and Matrix in `.results/T-51/`
+- Result: —

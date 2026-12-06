@@ -1,7 +1,7 @@
-# Low-level design — phase 2 (production) · §15–§27
+# Low-level design — phase 2 (production) · §15–§28
 
-> Continues `docs/LLD.md` (phase-1 §0–§14 keep their numbers). Same rules: numbered self-contained sections, stable numbers, one fact in one place. System view: `docs/HLD.md`. Product rules: `docs/SPEC.md`. Diagrams: `.results/lld/dataflow-phase2.mmd`, `.results/lld/schema-phase2.mmd`. Cap: 400 lines.
-> As-built sync: **M3** (2026-11-24), **M4** (2026-11-24), **M5** (2026-11-25, code since `37a3695`), **M6** (2026-11-26, CR-2 questionnaire v2 + D-47 Overview, §17.6). Sections tagged "(as-built M3/M4/M5/M6)" match the merged code; untagged parts (§27) are design only.
+> Continues `docs/LLD.md` (phase-1 §0–§14 keep their numbers). Same rules: numbered self-contained sections, stable numbers, one fact in one place. System view: `docs/HLD.md`. Product rules: `docs/SPEC.md`. Diagrams: `.results/lld/dataflow-phase2.mmd`, `.results/lld/schema-phase2.mmd`, `.results/lld/advisor-reports.mmd` (§28). Cap: 400 lines of design (the changelog table at the end is excluded).
+> As-built sync: **M3** (2026-11-24), **M4** (2026-11-24), **M5** (2026-11-25, code since `37a3695`), **M6** (2026-11-26, CR-2 questionnaire v2 + D-47 Overview, §17.6). Sections tagged "(as-built M3/M4/M5/M6)" match the merged code; untagged parts (§27, §28 CR-3 design for M7) are design only.
 > Phase-1 sections that phase 2 **replaces**: §2.5 → §17; §3, §4, §5 (local store, seed, local repos) → removed by §27; §7 `DemoRepo`, `signInAsDemo` → removed. Sections §1, §2, §6, §8–§14 stay valid and are **amended** by the contract changes in §17.2.
 
 ## §15 Phase-2 overview
@@ -21,8 +21,9 @@
 | §25 Daily cron | Retention, purge, housekeeping | §16, §24 | US-31 |
 | §26 Setup, migrations, backup & restore | `scripts/admin.ts`, `scripts/migrate.ts`, restore procedure | §16, §18 | US-23, 32 |
 | §27 Demo removal | What is deleted, how the demo stays frozen | — | §0.1 |
+| §28 Advisor reports (CR-3) | Per-advisor period report + advisors × months Matrix, computed from existing tables; print layout | §16, §17.5, §17.6, §19 | US-33–36 |
 
-Milestones (HLD): **M3** §15–§19, §23, §26 setup · **M4** §20–§22 + §8/§9 screens (+ §11 alerts server, §17.4) · **M5** §24, §25, scoped §10, §12–§14 screens, §26 restore, §27.
+Milestones (HLD): **M3** §15–§19, §23, §26 setup · **M4** §20–§22 + §8/§9 screens (+ §11 alerts server, §17.4) · **M5** §24, §25, scoped §10, §12–§14 screens, §26 restore, §27 · **M7** §28.
 
 ### §15.1 Stack additions (as-built M3)
 | Concern | Choice | Rejected alternative (why) |
@@ -179,6 +180,7 @@ All methods `requireAdmin` (support → FORBIDDEN), scope via `branchFilter(…,
 |---|---|
 | `analytics.getAnalytics(f)` | loads visits + live responses by `job_cards.service_date` from `previousPeriod(f).from` to `f.to` (for the trend arrows), plus open alerts of live responses; maps rows to phase-1 `JobCard`/`Visit` **without** name/phone/reg. no (§17.2) and returns `computeOverview(input, f, advisorNames, advisorBranches)` (**M6**: `advisorLabels` maps advisor id → name and → branch name in scope; blocks in §17.6). No `questions_version` filter: only v2 rows exist after `clear-feedback` (§26) |
 | `analytics.getFilterOptions(f?)` | active advisors (by name), distinct models / vehicle types from job cards in scope; `branches` (all, by name) for the main admin only |
+| `analytics.getAdvisorReport` / `getAdvisorMatrix` | CR-3, design in §28 (same scope rules; advisor outside scope → NOT_FOUND) |
 | `responses.listResponses(f)` | live responses, `service_date` between `f.from`/`f.to`, optional vehicleType / model / advisorId (non-UUID advisorId ignored); newest `submitted_at` first, **max 500** (local `LIST_LIMIT`, silent). M6: row field `q12` now carries the v2 overall rating **Q1** (name kept from v1; known minor) |
 | `responses.getResponse(id)` | `ResponseDetail` (+ `branchName`, `version`); bad id, other branch, deleted → NOT_FOUND "Not found"; erased card → name "Erased customer", phone null, regNo "", alert notes [] |
 | `responses.editResponse(id, answers, version, s)` | find → `validateSubmission` (missing → VALIDATION "Answer every question.", `fields`) → `verifyStepUp` (§18.4) → tx: re-find, `version` ≠ stored or 0 rows updated → CONFLICT "Someone else changed this. Reload to see the latest."; unchanged answers → no write; else `version + 1`, audit `response.edit` with only changed question codes old → new; re-run `evaluateAlertReasons` + `reconcileAlert`: created → insert + `alert.create`; auto-resolved → update + `alert.status`; other changes update silently |
@@ -210,7 +212,7 @@ Concern lists are `multi_select_text` (≥ 1 chip + optional text, `TEXT_MAX_LEN
 - **Trend** (`trend.ts`): avg Q1 and Q9 % per ISO week (≤ 90 days) or month; empty buckets null.
 - **Categories** (`categories.ts` `buildCategories`, `CategoryScores`): steps 1–5, score = mean of every answered base-question score in the step across the responses (`scores.ts`: rating `(r−1)/4×100`; Yes 100 / No 0; Q2 Partially 50; Q3 reversed), 1 dp, shown whole "/ 100". Each row is a button (`aria-expanded`, starts collapsed) opening `QuestionBars`: per base question (by wording) answer counts (Rating 1–5, or Yes/Partially/No) and its option follow-up's counts merged under it (Q2a text has none).
 - **Advisors** (`advisors.ts`, `AdvisorTable`): columns Advisor · Branch (main admin on all branches, own column) · Responses · Score · Avg advisor behaviour (Q4) · % on time (Q5) · Avg overall satisfaction (Q1); sortable (`advisorSort.ts`, nulls last), default Score high → low; cards with sort chips below `md`.
-- **Advisor score** (`advisorScore.ts`): `ADVISOR_WEIGHTS` Q4 30 · Q1 20 · Q2 15 · Q7 10 · Q5 10 · Q6 10 · Q9 5. For each weighted code, `avg_q` = mean answer score (as above) over the advisor's responses that answered it; `score = round(Σ w·avg_q ÷ Σ w)` over codes with ≥ 1 answer (re-normalised, so an unanswered code does not pull it down); null ("—") under `ADVISOR_MIN_RESPONSES` 3 or with no weighted answer. Q3 and Q8 carry no weight.
+- **Advisor score** (`advisorScore.ts`): `ADVISOR_WEIGHTS` Q4 30 · Q1 20 · Q2 15 · Q7 10 · Q5 10 · Q6 10 · Q9 5. For each weighted code, `avg_q` = mean answer score (as above) over the advisor's responses that answered it; `score = round(Σ w·avg_q ÷ Σ w)` over codes with ≥ 1 answer (re-normalised, so an unanswered code does not pull it down); null ("—") under `ADVISOR_MIN_RESPONSES` 3 or with no weighted answer. Q3 and Q8 carry no weight. **CR-3 (§28.2):** the weighted mean moves to `weightedScore(list)` (no minimum, used by the advisor reports); `advisorScore` = minimum check + `weightedScore`, so the Overview is unchanged.
 
 ## §18 Auth & sessions
 - **Paths:** `src/server/auth/{password,session,cookies,stepUp}.ts`, `src/server/repos/auth.ts`, `src/proxy.ts`; screens §7 (+ `src/features/account/` My account, change password).
@@ -265,6 +267,7 @@ Messages: UNAUTHENTICATED "Your session has ended. Sign in again.", FORBIDDEN "Y
 |---|---|---|---|
 | job cards, visits, links | own branch; any link of the branch (D-35) | own branch | all branches (no support screens; allowed); **creating** a job card needs a branch → FORBIDDEN (§22, D-39) |
 | analytics, alerts, responses, deleted, audit | FORBIDDEN | own branch | all + filter |
+| advisor reports (§28) | FORBIDDEN | own branch's advisors (incl. inactive); another branch's advisor → NOT_FOUND; Matrix ignores `branchId` | all + Branch filter |
 | users | FORBIDDEN | support users of own branch | all except self edit of role/branch |
 | advisors | list own branch (active) | manage own branch | all |
 | branches | own (read) | own (read) | manage |
@@ -379,8 +382,139 @@ interface CustomerRepo { searchCustomers(q: { phone?: string; regNo?: string }):
 - **Before the first phase-2 merge to main:** tag `demo-v1` on the current main; point the demo Vercel project (`chandra-psf`) at a `demo` branch created from that tag (or turn off its Git deploys) so production code never deploys to the demo address; take it offline at launch (gate).
 - **Deleted from main:** `src/data/local/**`, `src/data/seed/**`, `scripts/build-seed.ts`, `scripts/seed/**`, `src/data/access/repos/demo.ts`, `ResetDemoDialog`, `DemoLabel`, `useShellActions.simulateFailedSave` + menu items, `signInAsDemo`/`DemoWho`/picker/password hint, `listFreshJobCards` + presenter hint, `token.ts` payload tokens, check.sh seed step, exceljs, `NEXT_PUBLIC_DEMO_PASSWORD`, their tests. Unit tests of shared hooks/screens switch to an in-memory fake `DataAccess` in `tests/support/fakeDataAccess.ts`.
 
+## §28 Advisor reports (CR-3, D-54; SPEC F-11, US-33–36, S-31–S-38) (design, M7)
+No new table, column, stored total or index (§28.4). Everything is computed per request from `job_cards`, `visits`, `responses`, `alerts` by **service date** (S-11). Diagram: `.results/lld/advisor-reports.mmd`.
+
+### §28.1 Paths
+| Layer | Files |
+|---|---|
+| Domain types | **new** `src/domain/reportTypes.ts` (kept out of `types.ts`, which is near the 300-line cap; re-uses `Metric`, `ISODate`, `AlertStatus`, `OverviewData['categoryScores']`) |
+| Domain metrics | **new** `src/domain/metrics/{period,advisorReport,advisorMatrix,problems,bands,rates}.ts`; **changed** `advisorScore.ts` (`weightedScore`), `overview.ts` (imports `responseRate`/`callbacks` from `rates.ts`, behaviour unchanged) |
+| Access contract | `src/data/access/repos/analytics.ts` + 2 methods (Tier 1, frozen file); `tests/support/fakeDataAccess.ts` implements them |
+| Server | `src/server/repos/analytics.ts` (methods) + **new** `repos/analyticsRows.ts` (`cardOf`/`visitOf` moved out, row loaders §28.3; keeps both files < 300 lines); `src/server/rpc/analytics.ts` (2 entries); `rpc/index.ts` unchanged |
+| Shared UI (moved from `admin-overview`, no-cross-feature rule) | `src/components/shared/categories/{CategoryCardGrid,CategoryPanel,QuestionBars}.tsx`, `src/components/shared/scoreBandClasses.ts` (`BAND_BAR`, `BAND_CELL`); `src/lib/advisorReportHref.ts`; `adminNav.ts` + item |
+| Feature | **new** `src/features/admin-advisor-reports/` (§28.6); pages `src/app/admin/reports/advisors/page.tsx`, `src/app/admin/reports/advisors/[advisorId]/page.tsx` |
+| Tests | `tests/unit/domain/metrics/{period,advisorReport,advisorMatrix,bands}.test.ts`, `tests/unit/server/analytics/advisorReports.test.ts`, scope matrix rows (§28.5), `tests/e2e/advisor-reports/*.spec.ts` |
+
+### §28.2 Domain (pure, `reportTypes.ts` + `metrics/*`)
+```ts
+type ReportPreset = '7d' | '30d' | '90d' | '365d';                      // REPORT_PRESET_DAYS {7, 30, 90, 365}
+type PeriodInput = { preset: ReportPreset } | { from: ISODate; to: ISODate };
+interface Range { from: ISODate; to: ISODate }
+interface ResolvedPeriod extends Range { days: number; preset: ReportPreset | null; previous: Range }
+type PeriodProblem = 'bad_date' | 'order' | 'future' | 'too_long';
+resolvePeriod(p: PeriodInput, today: ISODate): { ok: true; period: ResolvedPeriod } | { ok: false; problem: PeriodProblem }
+type Granularity = 'day' | 'week' | 'month';
+interface Bucket extends Range { granularity: Granularity }            // clipped to the period (partial first/last)
+bucketsFor(period: Range): Bucket[]
+interface FlaggedResponse { responseId; serviceDate: ISODate; jobCardNo: string; customerName: string | null /* null = erased → "Erased customer" */;
+  lowRatings: { code: 'Q1' | 'Q4' | 'Q8'; rating: 1 | 2 }[]; callback: boolean; callbackSlot: string | null; alertStatus: AlertStatus | null /* null = no alert */ }
+interface AdvisorReport {
+  advisor: { id; name; branchId; branchName; active: boolean };  period: ResolvedPeriod;
+  core: { score: Metric; avgBehaviour: Metric; onTimePercent: Metric; avgSatisfaction: Metric };
+  volume: { linksSent: Metric; responses: Metric; responseRate: Metric };
+  problems: { lowRatings: Metric; callbacks: Metric; alertsRaised: Metric; alertsResolved: Metric };
+  trend: { granularity: Granularity; buckets: (Range & { score: number | null; responses: number })[] };
+  categoryScores: OverviewData['categoryScores'];   // buildCategories over this advisor's period responses
+  flagged: FlaggedResponse[]; flaggedTotal: number } // newest service date first, then newest submitted; max FLAGGED_LIMIT 500
+type MatrixMetric = 'score' | 'avgBehaviour' | 'onTimePercent' | 'avgSatisfaction' | 'linksSent' | 'responses' | 'responseRate'
+  | 'lowRatings' | 'callbacks' | 'alertsRaised' | 'alertsResolved' | 'category1' | 'category2' | 'category3' | 'category4' | 'category5';
+type MatrixMonths = 6 | 12 | 24;
+interface MatrixQuery { months: MatrixMonths; metric: MatrixMetric; branchId?: string }
+interface MatrixCell { value: number | null; responses: number }
+interface AdvisorMatrix { metric: MatrixMetric; months: (Range & { month: string /* YYYY-MM */; partial: boolean })[];
+  rows: { advisorId; name; branchName; active: boolean; cells: MatrixCell[]; whole: MatrixCell }[] }   // rows by name; UI sorts
+```
+- **Period** (`period.ts`): today = `istDateOf(clock.now())` (server) / `istDateOf(new Date())` (client pre-check). Preset n → `from = addDays(today, −(n−1))`, `to = today` (exactly n days; 7 Nov – 6 Dec for 30d). Custom: not a real calendar date → `bad_date`; `from > to` → `order`; `to > today` → `future`; `daysBetween + 1 > REPORT_MAX_DAYS` (1096 = 3 years) → `too_long`. `previous = previousPeriod(...)` (`filters.ts`, the Overview's function). Messages (`PERIOD_MESSAGES`): order "Choose an end date on or after the start date" (`fields ['to']`), future "The end date can't be in the future" (`['to']`), too_long "Choose a period of at most 3 years" (`['from']`), bad_date "Enter a valid date" (`['from','to']`).
+- **Buckets** (`period.ts`): `days ≤ 31` → day, `32–92` → week, else month (`DAY_BUCKET_MAX_DAYS` 31, `WEEK_BUCKET_MAX_DAYS` 92). Weeks start **Monday** (same `weekStart` rule as `trend.ts`; moved to `time.ts` as `mondayOf`), months are calendar months; first/last bucket clipped to the period. Boundaries are IST by construction: `service_date` is already the IST calendar day (§16), so bucketing is plain `ISODate` arithmetic; no time zone conversion anywhere.
+- **Metric definitions** (one `metricsOf(set)` in `advisorReport.ts` feeds the report's current and previous period, every trend bucket, every Matrix cell and Whole period):
+
+| Number | Definition (domain function) | Same as Overview? | Null ("—") when |
+|---|---|---|---|
+| Score | `weightedScore(answers)` (`advisorScore.ts`, D-47 weights, re-normalised) | = `advisorScore` without the 3-response minimum | no responses / no weighted answer |
+| Avg advisor behaviour / Avg overall satisfaction | `avgRating(list,'Q4' / 'Q1')` (`stats.ts`) | identical | no answers |
+| % on time | `yesPercent(list,'Q5')` | identical | no answers |
+| Links sent | eligible visits: `isEligible(v)` = `cancelled_at` null and `replaced_by` null (`rates.ts`, moved from `overview.ts`) | = response-rate denominator | never (0) |
+| Responses | eligible visits that are completed with a live response | = Overview advisor row `responses` | never (0) |
+| Response rate | `responseRate(visits, answeredIds)` (`rates.ts`, moved) = round(responses ÷ links × 100) | identical | links = 0 |
+| Low ratings | responses where any of Q1/Q4/Q8 is 1 or 2 (`problems.ts` `lowRatingsOf`, `LOW_RATING_CODES`, `LOW_RATING_MAX` 2; once per response) | new | no responses |
+| Callbacks requested | `callbacks(rows)` (Q10 = Yes; `rates.ts`, moved) | identical to the tile | no responses |
+| Alerts raised / resolved | responses with an alert row (any status) / with status `resolved` | new | no responses |
+| Category 1–5 | `buildCategories(list)[i].score` | identical | no answers |
+
+`Metric` = `{ value, previous, delta: delta(value, previous) }` (`stats.ts`), so an arrow is hidden when either side is null (S-32). The report never applies `ADVISOR_MIN_RESPONSES` (D-54). Equality guarantee: the report's responses for advisor X and dates D are exactly `computeOverview`'s rows for `{ from, to, advisorId: X }`; T-45 asserts `core.*`, `volume.responses` and `volume.responseRate` equal the Overview's advisor row / `kpis.responseRate` (with ≥ 3 responses) on the same `AnalyticsInput`.
+- **Matrix** (`advisorMatrix.ts`): `matrixMonths(n, today)` = the n calendar months ending with today's month, oldest first, the last one `partial` (to = today); Whole period = first month's 1st … today. `metricOf(metric, metricsOf(set))` picks the value. Bands (`bands.ts`, `scoreBand` moved from `admin-overview/categoryBand.ts`): `matrixBand(metric, value)`: score / category / `onTimePercent` / `responseRate` → `scoreBand(value)`; `avgBehaviour` / `avgSatisfaction` → `scoreBand(ratingScore(value))` on the shown one-decimal value (4.0 → 75 good, 3.9 → 72.5 fair); counts → `'none'`. Bands: ≥ 75 good, 50–74 fair, < 50 poor (D-53).
+
+### §28.3 Server repo + queries (`repos/analytics.ts`, `repos/analyticsRows.ts`)
+```ts
+interface AnalyticsRepo { …;  getAdvisorReport(advisorId: string, period: PeriodInput): Promise<Result<AdvisorReport>>;
+  getAdvisorMatrix(q: MatrixQuery): Promise<Result<AdvisorMatrix>> }
+```
+**`getAdvisorReport`**: `requireAdmin` (support → FORBIDDEN "You can't do that."); `advisorId` not a UUID → NOT_FOUND "Not found" (no query); `resolvePeriod(period, today)` fails → VALIDATION (message + fields §28.2); load the advisor `advisors ⋈ branches WHERE advisors.id = $id` (active or not); none or `!inScope(scope, advisor.branchId)` → NOT_FOUND "Not found" (same reply for unknown and other-branch: no existence leak, S-34). Then, with `range = and(eq(jobCards.branchId, adv.branchId), eq(jobCards.advisorId, adv.id), gte(jobCards.serviceDate, period.previous.from), lte(jobCards.serviceDate, period.to), branchFilter(jobCards.branchId, scope))`, two queries in `Promise.all`:
+```ts
+// A · visits (both periods) — the Overview's own load shape, so rates.ts sees identical input
+db.select({ visit: visits, card: jobCards }).from(visits).innerJoin(jobCards, eq(jobCards.id, visits.jobCardId)).where(range)
+// B · live responses + display fields for the flagged list + alert status
+db.select({ id: responses.id, visitId: responses.visitId, submittedAt: responses.submittedAt, answers: responses.answers,
+    serviceDate: jobCards.serviceDate, jobCardNo: jobCards.jobCardNo, customerName: jobCards.customerName, erasedAt: jobCards.erasedAt,
+    alertStatus: alerts.status })
+  .from(responses).innerJoin(visits, eq(visits.id, responses.visitId)).innerJoin(jobCards, eq(jobCards.id, visits.jobCardId))
+  .leftJoin(alerts, eq(alerts.responseId, responses.id)).where(and(range, isNull(responses.deletedAt)))
+```
+Rows → `AnalyticsInput` via `cardOf`/`visitOf` (name/phone/reg. no never mapped) plus a side map `responseId → { jobCardNo, customerName: erasedAt ? null : customerName, alertStatus }`; `computeAdvisorReport(input, side, period, advisor)` returns the report. Deleted responses are excluded by B (S-37: delete → 14 / 70 %, restore → back); erased cards still count (their rows stay, only personal fields are null). Phone and reg. no are never selected; customer name is selected only for the on-screen flagged list (as Responses already shows it).
+
+**`getAdvisorMatrix`**: `requireAdmin`; `months` / `metric` validated by zod (§28.5); `win = matrixMonths(q.months, today)`; `where = and(branchFilter(jobCards.branchId, scope, q.branchId), gte(serviceDate, win[0].from), lte(serviceDate, today))`; three queries in `Promise.all`:
+```ts
+// C · advisors in scope with their branch name (rows; inactive ones kept only if they have links in the window)
+db.select({ id: advisors.id, name: advisors.name, active: advisors.active, branchName: branches.name, branchActive: branches.active })
+  .from(advisors).innerJoin(branches, eq(branches.id, advisors.branchId)).where(branchFilter(advisors.branchId, scope, q.branchId))
+// D · links sent per advisor × month, aggregated in SQL (eligible predicate = rates.ts isEligible)
+db.select({ advisorId: jobCards.advisorId, month: sql<string>`to_char(${jobCards.serviceDate}, 'YYYY-MM')`, links: count() })
+  .from(visits).innerJoin(jobCards, eq(jobCards.id, visits.jobCardId))
+  .where(and(where, isNull(visits.cancelledAt), isNull(visits.replacedBy))).groupBy(jobCards.advisorId, sql`2`)
+// E · live responses, slim: no names, follow-up answers stripped in SQL (jsonb - text[])
+db.select({ advisorId: jobCards.advisorId, serviceDate: jobCards.serviceDate, alertStatus: alerts.status,
+    answers: sql<AnswerMap>`${responses.answers} - ${FOLLOW_UP_CODES}::text[]` })
+  .from(responses).innerJoin(visits, …).innerJoin(jobCards, …).leftJoin(alerts, eq(alerts.responseId, responses.id))
+  .where(and(where, isNull(responses.deletedAt), isNull(visits.cancelledAt), isNull(visits.replacedBy)))
+```
+`FOLLOW_UP_CODES` = codes of `QUESTIONNAIRE_V2` questions with a `parent` (Q1a…Q10a), sent as `ARRAY[${sql.join(codes.map((c) => sql`${c}`), sql`, `)}]::text[]` (drizzle expands a plain JS array into a parameter list, not an array); the Matrix needs only base codes, and stripping the free text keeps the 24-month payload small. Rows: advisors with (`active` and `branchActive`) or ≥ 1 link in the window (S-35: Vijay shown while a shown month has his links, hidden after). `computeMatrix(advisors, links, responses, win, metric)`. A branch admin's `branchId` is ignored by `branchFilter` (§19); an unknown branch id for the main admin → empty `rows` (UI "No advisors in this branch yet"). Advisor picker data comes from the existing `advisors.listAdvisors({ activeOnly: false })` (§23, already scoped, includes inactive with `branchName`): no new method.
+
+### §28.4 Performance, limits, indexes
+- **Limits enforced on the server:** report period ≤ `REPORT_MAX_DAYS` 1096 (custom; presets ≤ 365) → loads ≤ 2 × 3 years of **one advisor** (≈ 20 visits/month at SPEC §6 volume → ≤ 1,500 visits); Matrix `months ∈ {6, 12, 24}` by zod literal union (no free number), so the widest load is 24 months of all branches (≈ 72,000 visits → D returns ≤ advisors × 24 groups; E ≤ 72,000 slim rows). Matrix size = advisors in scope (≈ 150 at 10 branches) × 25 cells; no extra cap (bounded by scope). `metric` is one value per call (switching refetches; cached per key). Flagged list ≤ `FLAGGED_LIMIT` 500 with `flaggedTotal` ("Showing the 500 newest" when over; the UI pages 50 at a time, "Show more").
+- **Indexes (checked against `drizzle/0000_init.sql`):** A/B filter `job_cards (branch_id, advisor_id, service_date)` → served by `job_cards_branch_date_idx (branch_id, service_date)` (the advisor's own branch is always added, also for the main admin) + filter on `advisor_id`; joins use `visits_job_card_idx`, `responses_visit_uq`, `alerts_response_uq`. Matrix for one branch → same index; Matrix "All branches" filters on `service_date` only → sequential scan of `job_cards` (≤ ~110,000 rows over 3 years at SPEC volume, a few MB): acceptable. **No migration.** Trigger to add one (Tier 1, serial migration): T-46's measurement of a 24-month all-branches Matrix on the preview DB (`sin1` → Neon) over 1.5 s p95 → `CREATE INDEX job_cards_service_date_idx ON job_cards (service_date)`; an advisor-report over 1 s → `(advisor_id, service_date)`.
+- Fallback if E is still too slow: aggregate the chosen metric in SQL per cell. Not designed now (two definitions of each metric); only on measurement, as a change request.
+
+### §28.5 RPC (`rpc/analytics.ts`) and scope-matrix rows
+```ts
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const periodArg = z.union([z.object({ preset: z.enum(['7d', '30d', '90d', '365d']) }).strict(), z.object({ from: isoDate, to: isoDate }).strict()]);
+const matrixArg = z.object({ months: z.union([z.literal(6), z.literal(12), z.literal(24)]), metric: z.enum(MATRIX_METRICS),
+  branchId: z.string().max(100).optional() }).strict();
+getAdvisorReport: { kind: 'read', access: 'staff', input: z.tuple([idArg, periodArg]) },
+getAdvisorMatrix: { kind: 'read', access: 'staff', input: z.tuple([matrixArg]) },
+```
+Errors: UNAUTHENTICATED (no session), FORBIDDEN (support), NOT_FOUND "Not found" (report: bad, unknown or out-of-scope advisor), VALIDATION (zod shape → generic §17.3; period rules → §28.2 messages), UNAVAILABLE (DB). Client kind = read (`get…`, §17.3). Rows to add in `tests/unit/server/scope-matrix/scopeMatrix.test.ts` (fixture advisor is branch A's):
+```ts
+"analytics.getAdvisorReport": [{ args: (f) => [f.advisorId, { preset: "30d" }], who: ADMIN_ONLY_DENIED }],   // adminB → NOT_FOUND
+"analytics.getAdvisorMatrix": [
+  { args: () => [{ months: 12, metric: "score" }], who: ADMIN_ONLY_SCOPED },
+  { label: "branchId=A", args: (f) => [{ months: 12, metric: "score", branchId: f.a }], who: ADMIN_ONLY_SCOPED } ],
+```
+and `"analytics.getAdvisorMatrix"` in the expected `branchId` list of "a branchId argument never widens…".
+
+### §28.6 Frontend (`src/features/admin-advisor-reports/`)
+- **Routes** (validated: `/admin/advisors` is the branch admins' advisor management, so reports live under `/admin/reports/…`; `src/app/admin/layout.tsx` already wraps both in `RoleGuard` admins + `AdminShell`; `/admin/reports` itself has no page → 404, never linked): `reports/advisors/page.tsx` → `<AdvisorReportsScreen />` (Matrix tab; `?tab=report` shows the "Choose an advisor" picker); `reports/advisors/[advisorId]/page.tsx` → `async`, `const { advisorId } = await params` (Next 16 Promise params, as `responses/[id]`) → `<AdvisorReportScreen advisorId={advisorId} />`. Both screens need `<Suspense>` (search params). Support → `RoleGuard` "You don't have access to this page".
+- **URL state** (same pattern as `useOverview`/`useFiltersFromUrl`, `router.replace`): report `?period=7d|30d|90d|365d` (default 30d) or `?from=&to=` (custom; parsed with the exported `dateOf`); Matrix `?metric=` (default `score`) `&months=` (default 12) `&branchId=` (main admin). Picker switches keep the query string. `src/lib/advisorReportHref.ts` `advisorReportHref(id, p?: PeriodInput)` builds every link (Overview names, Matrix names → 30d, Matrix cells → `{ from: month.from, to: month.to }`).
+- **Hooks**: `useAdvisorReport(advisorId)` → `useRepoQuery(['analytics','advisorReport',id,period], da => da.analytics.getAdvisorReport(id, period))`; custom ranges are pre-checked with `resolvePeriod` (messages inline, no request); `useAdvisorMatrix()` → key `['analytics','advisorMatrix',q]`; picker `useRepoQuery(['advisors','list','report'], da => da.advisors.listAdvisors({ activeOnly: false }))`. Refresh: the poller's invalidation (§20) covers them.
+- **Components** (≤ 80 lines each): `ReportTabs` (links, `aria-current`), `AdvisorPicker` (Active / "Inactive" groups; main admin "name · branch"), `PeriodPicker` (presets + custom from/to, "Compared with …" via `formatIST*`), `HeadlineNumbers` → `NumberGroup` → `NumberTile` (value, "· n responses", arrow + colour from `METRIC_DIRECTION` in `metricDirection.ts`: higher / lower / neutral per SPEC F-11 step 4; alerts resolved "1 of 2"), `AdvisorTrendChart` (recharts `ComposedChart`: `Bar` responses + `Line` score, `connectNulls={false}` so empty buckets leave gaps; labels "8–13 Sep" for clipped weeks), category cards = shared `CategoryCardGrid` with `responseCount` prop (each card adds "· n responses") + shared `CategoryPanel`, `FlaggedList` (50 + "Show more", rows link `/admin/responses/<id>`, alert badge or "No alert", "Erased customer"), `AdvisorMatrixScreen` → `MatrixControls` (Metric, Months, `BranchFilter`-like select for main admin), `MatrixTable` (`sticky left-0` advisor column, horizontal scroll at 360 px, header-click sort via `matrixSort.ts`: Whole period desc, nulls last, then name), `MatrixCellLink` (value + "· n", `BAND_CELL[matrixBand(...)]` + text, never colour alone), `MatrixLegend`, `ReportNotFound` ("Not found", on NOT_FOUND).
+- **T-44 reuse:** `CategoryScores.tsx` stays in `admin-overview` as `BlockCard` + shared `CategoryCardGrid`; the grid, `CategoryPanel`, `QuestionBars`, `BAND_BAR` move to `src/components/shared/categories/` unchanged in markup (Overview screenshots must not change).
+- **Overview link (F-5 block 4):** `OverviewBlocks` passes `{ from, to }` to `AdvisorTable`; the name in table and card becomes `<Link href={advisorReportHref(id, { from, to })}>` (only the dates, SPEC F-11 step 1).
+- **Nav:** `adminNav.ts` item `{ href: '/admin/reports/advisors', label: 'Advisor reports', icon: <a lucide chart icon not used by Overview, e.g. TableIcon>, tab: false }` right after Overview (sidebar after Overview; mobile under More); `activeHref` prefix matching already handles sub-paths.
+- **Print (S-38):** same page, CSS only (no print route): screen-only parts `print:hidden` (also `AdminShell` nav/header, tabs, pickers, buttons, `FlaggedList`); print-only blocks `hidden print:block`: `PrintHeader` ("Advisor report · {name} · {branch}", period · compared with, "Printed {formatIST date time} IST by {session user name}" from `usePrintStamp()`, which updates on `beforeprint`), `PrintNumbersTable` (number · this · previous · signed change "+8" / "−0.1"), a second `AdvisorTrendChart` with fixed `width 680 height 220` (no responsive container in print), `PrintCategoryTable` (category · score · responses), `PrintFlaggedTable` (service date · job card no · low ratings in words · callback slot · alert status: **no name, no phone**), Score footnote. `globals.css` `@media print { @page { size: A4 portrait; margin: 12mm } }`, black on white tokens. Title "Advisor report – {name} – {period label}" via a React 19 `<title>` in the screen (fallback `document.title` in an effect; check `node_modules/next/dist/docs` metadata guide first). Not audited. Print button → `window.print()`.
+
 ## Frozen after the phase-2 foundation
-`src/server/{env,log,ctx,scope,audit,tokens,rateLimit,erasure,csv,createServerDataAccess}.ts`, `src/server/db/**`, `src/server/auth/**`, `src/server/rpc/index.ts`, `src/app/api/rpc/**`, `src/proxy.ts`, `src/data/remote/**`, `src/domain/{types,schemas,roles,jobCardInput,models,passwordPolicy,retention,erasure}.ts`, `src/data/access/**`, `src/app/providers.tsx`, `drizzle/**` (serial migrations), `drizzle.config.ts`, `vercel.json`, `scripts/{migrate,admin}.ts`, `tests/support/**`, plus the phase-1 frozen list (§ Frozen after the foundation) minus deleted files. Feature tasks own exactly one `repos/<name>.ts` + `rpc/<name>.ts` + their feature folder + `tests/unit/server/<name>/`.
+`src/server/{env,log,ctx,scope,audit,tokens,rateLimit,erasure,csv,createServerDataAccess}.ts`, `src/server/db/**`, `src/server/auth/**`, `src/server/rpc/index.ts`, `src/app/api/rpc/**`, `src/proxy.ts`, `src/data/remote/**`, `src/domain/{types,schemas,roles,jobCardInput,models,passwordPolicy,retention,erasure}.ts`, `src/data/access/**`, `src/app/providers.tsx`, `drizzle/**` (serial migrations), `drizzle.config.ts`, `vercel.json`, `scripts/{migrate,admin}.ts`, `tests/support/**`, plus the phase-1 frozen list (§ Frozen after the foundation) minus deleted files. Feature tasks own exactly one `repos/<name>.ts` + `rpc/<name>.ts` + their feature folder + `tests/unit/server/<name>/`. **CR-3 exception (§28.1, contract change, Tier 1, pending owner approval):** T-46 edits `src/data/access/repos/analytics.ts` and `tests/support/fakeDataAccess.ts` once; no other frozen file changes (`types.ts`, `rpc/index.ts`, `src/server/db/**`, `drizzle/**` untouched).
 
 ## Changes since last milestone
 | Milestone | Section | Change | Why | Ref |
@@ -428,3 +562,4 @@ interface CustomerRepo { searchCustomers(q: { phone?: string; regNo?: string }):
 | M6 | §17.5, §17.6 | D-47 Overview: tile "Callbacks requested", expandable category rows with answer + follow-up bars, advisor table with weighted score (re-normalised over answered codes, min 3 responses); problem breakdown / question detail / comments blocks gone. Deviations from SPEC F-5 wording: tile "Responses" (not "Responses received"), tile order Avg satisfaction → Recommend → Responses → Rate → Callbacks → Open alerts, category titles = full step titles, branch in its own column | as built | D-47, T-39 |
 | M6 | §16.1, §16.2, §21, §24 | `questionnaires` holds only v2; `questions_version` 2; no migration; public submit **rejects** stray/hidden answers (VALIDATION "Some answers are not valid.") instead of dropping them (D-36 now staff-edit only); CSV columns from v2; `ResponseListRow.q12` carries Q1 (known minor) | as built | CR-2, D-36 |
 | M6 | §15.2, §26 | `clear-feedback` admin command (`scripts/adminClear.ts`): refuses production and missing flag; deletes feedback data, installs v2, audits `system.cleanup` | CR-2 cut-over | CR-2 |
+| CR-3 design | §28 (new); §15.0, §17.5, §17.6, §19, Frozen list (cross-refs) | Advisor reports: period resolution + day/week/month buckets, one shared `metricsOf` (report, trend, Matrix), `weightedScore` without the 3-response minimum, 2 RPC methods + scope rows, no migration (index trigger documented), feature `admin-advisor-reports`, category cards moved to shared, CSS print layout | D-54 | CR-3 |

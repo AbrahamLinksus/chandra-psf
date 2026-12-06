@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe · admin-advisor-report (/admin/reports/advisors/[advisorId]) · CR-3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#222;background:#fafafa;font-size:14px}
+.app{display:flex;min-height:100vh}.side{display:none}
+.side a{display:flex;justify-content:space-between;padding:12px;border-radius:8px}.side a.on{background:#ccc;font-weight:bold}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;border-top:1px solid #888;background:#eee;z-index:5}
+.tabs div{flex:1;text-align:center;padding:10px 0;min-height:56px;font-size:12px}.tabs .on{font-weight:bold;background:#ccc}
+.cnt{display:inline-block;border:1px solid #444;border-radius:10px;padding:0 6px;font-size:11px;background:#fff}
+main{flex:1;padding:16px 16px 80px;min-width:0}
+.tag{border:1px solid #777;border-radius:10px;padding:2px 8px;font-size:11px;background:#ddd}
+.seg{display:flex;border:1px solid #888;border-radius:10px;overflow:hidden;margin:10px 0}.seg div{flex:1;text-align:center;padding:12px 4px;min-height:44px}.seg .on{background:#ccc;font-weight:bold}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.sel{border:1px solid #888;border-radius:8px;padding:10px 12px;min-height:44px;background:#fff;white-space:nowrap}
+.sel.on{background:#ccc;font-weight:bold}
+.btn{display:inline-block;border:1px solid #444;border-radius:10px;padding:12px 14px;min-height:48px;background:#e6e6e6;text-align:center}
+.card{border:1px solid #888;border-radius:12px;padding:12px;background:#fff;margin-top:12px}
+.grp{margin-top:14px}.grp>b{display:block;margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{border:1px solid #888;border-radius:12px;padding:12px;background:#fff}
+.kpi big{font-size:22px;display:block;margin:4px 0;font-weight:bold}.ch{font-size:12px}
+.chart{height:170px;border:1px dashed #888;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#666;text-align:center;padding:8px}
+.cats{display:grid;grid-template-columns:1fr;gap:10px}
+.cat{border:1px solid #888;border-left-width:8px;border-radius:12px;padding:12px;background:#fff}
+.cat big{font-size:26px;font-weight:bold}.bar{height:10px;background:#ddd;border-radius:4px;margin-top:6px}.bar i{display:block;height:10px;background:#555;border-radius:4px}
+.g{border-left-color:#222}.a{border-left-color:#888}.r{border-left-color:#bbb;border-left-style:dashed}
+.row{border:1px solid #888;border-radius:10px;padding:12px;background:#fff;margin-top:8px}
+.line{display:flex;justify-content:space-between;gap:8px}
+.badge{border:1px solid #555;border-radius:10px;padding:2px 8px;font-size:12px;background:#eee;white-space:nowrap}
+.muted{color:#666;font-size:12px}
+.panel{border:2px solid #333;border-radius:14px;background:#fff;padding:16px;margin-top:16px}
+.hbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}.hbar span{width:90px}.hbar i{display:block;height:12px;background:#777;border-radius:3px}
+.empty{border:1px dashed #888;border-radius:12px;padding:12px;background:#f3f3f3;margin-top:16px}
+@media(min-width:900px){.side{display:block;width:230px;border-right:1px solid #888;background:#eee;padding:16px;flex-shrink:0}.tabs{display:none}main{padding:24px}
+ .kpis{grid-template-columns:repeat(4,1fr)}.seg{max-width:420px}.filters{flex-wrap:wrap}
+ .cats{grid-template-columns:repeat(3,1fr)}
+ .split{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}}
+</style></head><body>
+<div class="app">
+<nav class="side"><b>Chandra Honda · Feedback</b>
+  <a>Overview</a><a class="on">Advisor reports</a><a>Alerts <span class="cnt">4</span></a><a>Responses</a><a>Recently deleted</a><a>Audit log</a><a>Users</a><a>Advisors</a><hr><a>My account</a><a>Sign out</a></nav>
+<main>
+  <h2 style="margin:0">Advisor reports</h2>
+  <div class="seg"><div>Matrix</div><div class="on">Advisor report</div></div>
+
+  <div class="head">
+    <div><b style="font-size:18px">Suresh</b> <span class="muted">· Velachery</span> <span class="muted">(deactivated advisors show the tag</span> <span class="tag">Inactive</span><span class="muted">)</span></div>
+    <div class="btn">Print</div>
+  </div>
+  <div class="filters">
+    <div class="sel">Advisor: Suresh ▾ <span class="muted">(Active · Inactive groups)</span></div>
+  </div>
+  <div class="filters">
+    <div class="sel">Last 7 days</div><div class="sel on">Last 30 days</div><div class="sel">Last 3 months</div><div class="sel">Last 12 months</div><div class="sel">Custom…</div>
+  </div>
+  <p class="muted" style="margin:2px 0">7 Nov – 6 Dec 2026 · Compared with 8 Oct – 6 Nov 2026 · by service date</p>
+
+  <div class="grp"><b>Core</b>
+  <div class="kpis">
+    <div class="kpi"><span class="muted">Score</span><big>82 /100</big><span class="muted">15 responses</span><br><span class="ch">▲ 8 vs 74 (green)</span></div>
+    <div class="kpi"><span class="muted">Avg advisor behaviour</span><big>4.3 / 5</big><span class="muted">15 responses</span><br><span class="ch">▲ 0.3 vs 4.0 (green)</span></div>
+    <div class="kpi"><span class="muted">% on time</span><big>80%</big><span class="muted">15 responses</span><br><span class="ch">▲ 5 pts vs 75% (green)</span></div>
+    <div class="kpi"><span class="muted">Avg overall satisfaction</span><big>4.1 / 5</big><span class="muted">15 responses</span><br><span class="ch">▼ 0.1 vs 4.2 (red)</span></div>
+  </div></div>
+
+  <div class="grp"><b>Volume</b>
+  <div class="kpis">
+    <div class="kpi"><span class="muted">Links sent</span><big>20</big><span class="ch">no change vs 20</span></div>
+    <div class="kpi"><span class="muted">Responses</span><big>15</big><span class="ch">▲ 3 vs 12 (grey)</span></div>
+    <div class="kpi"><span class="muted">Response rate</span><big>75%</big><span class="ch">▲ 15 pts vs 60% (green)</span></div>
+  </div></div>
+
+  <div class="grp"><b>Problems</b>
+  <div class="kpis">
+    <div class="kpi"><span class="muted">Low ratings (1–2)</span><big>2</big><span class="ch">▼ 1 vs 3 (green)</span></div>
+    <div class="kpi"><span class="muted">Callbacks requested</span><big>2</big><span class="ch">▲ 1 vs 1 (red)</span></div>
+    <div class="kpi"><span class="muted">Alerts raised</span><big>2</big><span class="ch">no change vs 2</span></div>
+    <div class="kpi"><span class="muted">Alerts resolved</span><big>1 of 2</big><span class="ch">grey</span></div>
+  </div></div>
+  <p class="muted">Arrows: green = better, red = worse, grey = neutral in the real UI. Arrow hidden when the previous period has no data.</p>
+
+  <div class="card"><b>Trend</b> <span class="muted">· by day (≤ 31 days) · by week (32–92 days) · by month (longer)</span>
+    <div class="chart">[line: Score /100 per day, 7 Nov – 6 Dec; bars: responses per day; gaps on days without responses]</div>
+  </div>
+
+  <div class="split">
+  <div>
+    <div class="card"><b>Category scores</b> <span class="muted">(this advisor only · tap a card)</span>
+      <div class="cats" style="margin-top:8px">
+        <div class="cat g"><span class="muted">Service quality &amp; complaint resolution</span><br><big>84</big> <span class="muted">/100 · 15</span><div class="bar"><i style="width:84%"></i></div></div>
+        <div class="cat g"><span class="muted">Customer interaction</span><br><big>83</big> <span class="muted">/100 · 15</span><div class="bar"><i style="width:83%"></i></div></div>
+        <div class="cat g"><span class="muted">Timelines &amp; delivery</span><br><big>87</big> <span class="muted">/100 · 15</span><div class="bar"><i style="width:87%"></i></div></div>
+        <div class="cat r"><span class="muted">Pricing &amp; value</span><br><big>48</big> <span class="muted">/100 · 15</span><div class="bar"><i style="width:48%"></i></div></div>
+        <div class="cat a"><span class="muted">Overall satisfaction &amp; loyalty</span><br><big>73</big> <span class="muted">/100 · 15</span><div class="bar"><i style="width:73%"></i></div></div>
+      </div>
+      <p class="muted">Left edge: solid dark = green (≥ 75), mid grey = amber (50–74), dashed light = red (&lt; 50). Same card grid as the Overview (D-53).</p>
+    </div>
+
+    <div class="card"><b>Low ratings and callbacks</b> <span class="muted">(newest first · tap to open the response)</span>
+      <div class="row"><div class="line"><b>Ramesh Kumar</b><span class="badge">Resolved</span></div>
+        <div>Overall satisfaction 1 · Callback (Evening 3 PM–6 PM)</div><div class="muted">JC-24-1042 · 2 Dec 2026 · Open response →</div></div>
+      <div class="row"><div class="line"><b>Priya S.</b><span class="badge">No alert</span></div>
+        <div>Advisor behaviour 2</div><div class="muted">JC-24-1063 · 24 Nov 2026 · Open response →</div></div>
+      <div class="row"><div class="line"><b>Erased customer</b><span class="badge">Open</span></div>
+        <div>Callback (Morning 9 AM–12 PM)</div><div class="muted">JC-24-1071 · 15 Nov 2026 · Open response →</div></div>
+      <p class="muted">Empty: "No low ratings or callbacks in this period". Over 50 rows: "Show more".</p>
+    </div>
+  </div>
+
+  <div class="panel"><div class="line"><b>Pricing &amp; value · Suresh</b><span>✕</span></div>
+    <p class="muted">Side panel (full screen on phone), opened from a category card</p>
+    <b>Were the service charges explained clearly?</b>
+    <div class="hbar"><span>Yes</span><i style="width:65%"></i> 13</div>
+    <div class="hbar"><span>No</span><i style="width:10%"></i> 2</div>
+    <b>Were the service charges affordable?</b>
+    <div class="hbar"><span>5</span><i style="width:20%"></i> 3</div>
+    <div class="hbar"><span>4</span><i style="width:30%"></i> 5</div>
+    <div class="hbar"><span>3</span><i style="width:25%"></i> 4</div>
+    <div class="hbar"><span>2</span><i style="width:10%"></i> 2</div>
+    <div class="hbar"><span>1</span><i style="width:5%"></i> 1</div>
+    <p class="muted">Which component did you find expensive? Labour Charges 2 · Spare Parts 1</p>
+  </div>
+  </div>
+
+  <div class="empty"><b>Empty state (S-32)</b> · Karthik · Last 7 days<br>
+    Links sent <b>4</b> ▲ 4 · Responses <b>0</b> · Response rate <b>0%</b> (no arrow)<br>
+    Score <b>—</b> · Avg advisor behaviour <b>—</b> · % on time <b>—</b> · Avg overall satisfaction <b>—</b> · Low ratings <b>—</b> …<br>
+    <span class="muted">"No responses in this period" in every score, the trend, the category cards and the list. No arrows.</span></div>
+
+  <div class="empty"><b>Not found</b> · advisor of another branch or unknown id<br><span class="muted">"Advisor not found" + "Back to Advisor reports". No data sent.</span></div>
+</main></div>
+<div class="tabs"><div>Overview</div><div>Alerts <span class="cnt">4</span></div><div>Responses</div><div class="on">More</div></div>
+</body></html>
