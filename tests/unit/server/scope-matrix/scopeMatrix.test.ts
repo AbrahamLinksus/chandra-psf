@@ -115,6 +115,17 @@ const rows: Record<string, Call[]> = {
     { args: () => [], who: ADMIN_ONLY_SCOPED },
     { label: "branchId=A", args: (f) => [{ branchId: f.a }], who: ADMIN_ONLY_SCOPED },
   ],
+  "analytics.getAdvisorReport": [
+    { args: (f) => [f.advisorId, { preset: "30d" }], who: ADMIN_ONLY_DENIED },
+  ],
+  "analytics.getAdvisorMatrix": [
+    { args: () => [{ months: 12, metric: "score" }], who: ADMIN_ONLY_SCOPED },
+    {
+      label: "branchId=A",
+      args: (f) => [{ months: 12, metric: "score", branchId: f.a }],
+      who: ADMIN_ONLY_SCOPED,
+    },
+  ],
   "alerts.listAlerts": [
     { args: () => [], who: ADMIN_ONLY_SCOPED },
     { label: "branchId=A", args: (f) => [{ branchId: f.a }], who: ADMIN_ONLY_SCOPED },
@@ -355,6 +366,7 @@ describe("scope matrix: a branchId argument never widens a branch user's scope",
         "advisors.createAdvisor",
         "advisors.listAdvisors",
         "alerts.listAlerts",
+        "analytics.getAdvisorMatrix",
         "analytics.getAnalytics",
         "analytics.getFilterOptions",
         "audit.listAudit",

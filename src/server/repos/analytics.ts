@@ -1,49 +1,31 @@
 import "server-only";
 import { and, asc, count, eq, gte, isNull, lte, type SQL } from "drizzle-orm";
 import type { AnalyticsFilters, AnalyticsRepo } from "@/data/access/repos/analytics";
-import { ok } from "@/data/access/result";
+import { err, ok } from "@/data/access/result";
+import { computeAdvisorMatrix, matrixMonths } from "@/domain/metrics/advisorMatrix";
+import { computeAdvisorReport } from "@/domain/metrics/advisorReport";
 import { previousPeriod } from "@/domain/metrics/filters";
 import { computeOverview } from "@/domain/metrics/overview";
+import { PERIOD_MESSAGES, resolvePeriod } from "@/domain/metrics/period";
 import { isMainAdmin } from "@/domain/roles";
-import type { AnalyticsInput, JobCard, Visit } from "@/domain/types";
+import { istDateOf } from "@/domain/time";
+import type { AnalyticsInput } from "@/domain/types";
 import { guard, type RequestCtx, type Scope } from "../ctx";
 import { advisors, alerts, branches, jobCards, responses, visits } from "../db/schema";
-import { branchFilter, requireAdmin, scopeOf } from "../scope";
+import { branchFilter, inScope, requireAdmin, scopeOf } from "../scope";
+import {
+  advisorLabels,
+  cardOf,
+  loadAdvisor,
+  loadMatrixAdvisors,
+  loadMatrixInput,
+  loadReportInput,
+  visitOf,
+} from "./analyticsRows";
 
-type CardRow = typeof jobCards.$inferSelect;
-type VisitRow = typeof visits.$inferSelect;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NO_ADVISOR = "Not found";
 type Answers = AnalyticsInput["responses"][number]["response"]["answers"];
-
-/** Only what the metrics need: no customer name, phone or registration number leaves the DB. */
-function cardOf(c: CardRow): JobCard {
-  return {
-    jobCardNo: c.id,
-    customerName: "",
-    phone: null,
-    regNo: "",
-    model: c.model,
-    vehicleType: c.vehicleType,
-    serviceType: c.serviceType,
-    serviceDate: c.serviceDate,
-    advisorId: c.advisorId,
-  };
-}
-
-function visitOf(v: VisitRow): Visit {
-  return {
-    id: v.id,
-    jobCardNo: v.jobCardId,
-    phone: null,
-    token: "",
-    createdBy: v.createdBy,
-    createdAt: v.createdAt.toISOString(),
-    expiresAt: v.expiresAt.toISOString(),
-    openedAt: v.openedAt?.toISOString() ?? null,
-    completedAt: v.completedAt?.toISOString() ?? null,
-    cancelledAt: v.cancelledAt?.toISOString() ?? null,
-    replacedBy: v.replacedBy,
-  };
-}
 
 export class ServerAnalyticsRepo implements AnalyticsRepo {
   constructor(protected readonly ctx: RequestCtx) {}
@@ -61,9 +43,55 @@ export class ServerAnalyticsRepo implements AnalyticsRepo {
       );
       const [input, who] = await Promise.all([
         this.load(range, scope, f.branchId),
-        this.advisorLabels(scope, f.branchId),
+        advisorLabels(this.ctx.db, scope, f.branchId),
       ]);
       return ok(computeOverview(input, f, who.names, who.branches));
+    });
+
+  getAdvisorReport: AnalyticsRepo["getAdvisorReport"] = (advisorId, period) =>
+    guard(this.ctx, "analytics.getAdvisorReport", "read", async () => {
+      const auth = requireAdmin(this.ctx);
+      if (!auth.ok) return auth;
+      const scope = scopeOf(auth.value.user);
+      if (!UUID.test(advisorId)) return err("NOT_FOUND", NO_ADVISOR);
+      const resolved = resolvePeriod(period, istDateOf(this.ctx.clock.now()));
+      if (!resolved.ok) {
+        const m = PERIOD_MESSAGES[resolved.problem];
+        return err("VALIDATION", m.message, m.fields);
+      }
+      const advisor = await loadAdvisor(this.ctx.db, advisorId);
+      // Unknown and other-branch advisors get the same reply (S-34).
+      if (!advisor || !inScope(scope, advisor.branchId)) return err("NOT_FOUND", NO_ADVISOR);
+      const { period: p } = resolved;
+      const range = and(
+        eq(jobCards.branchId, advisor.branchId),
+        eq(jobCards.advisorId, advisor.id),
+        gte(jobCards.serviceDate, p.previous.from),
+        lte(jobCards.serviceDate, p.to),
+        branchFilter(jobCards.branchId, scope),
+      );
+      return ok(computeAdvisorReport(await loadReportInput(this.ctx.db, range), advisor, p));
+    });
+
+  getAdvisorMatrix: AnalyticsRepo["getAdvisorMatrix"] = (q) =>
+    guard(this.ctx, "analytics.getAdvisorMatrix", "read", async () => {
+      const auth = requireAdmin(this.ctx);
+      if (!auth.ok) return auth;
+      const scope = scopeOf(auth.value.user);
+      const today = istDateOf(this.ctx.clock.now());
+      const first = matrixMonths(q.months, today)[0];
+      const where = and(
+        branchFilter(jobCards.branchId, scope, q.branchId),
+        gte(jobCards.serviceDate, first?.from ?? today),
+        lte(jobCards.serviceDate, today),
+      );
+      const [input, people] = await Promise.all([
+        loadMatrixInput(this.ctx.db, where),
+        loadMatrixAdvisors(this.ctx.db, scope, q.branchId),
+      ]);
+      // A branch admin's branchId never narrows or widens: the scope already holds their branch.
+      const query = scope.kind === "all" ? q : { months: q.months, metric: q.metric };
+      return ok(computeAdvisorMatrix(input, people, query, today));
     });
 
   getFilterOptions: AnalyticsRepo["getFilterOptions"] = (f) =>
@@ -102,22 +130,6 @@ export class ServerAnalyticsRepo implements AnalyticsRepo {
       }));
       return ok({ ...base, branches: all });
     });
-
-  /** Advisor id to display name and to branch name, inside the caller's branch scope. */
-  private async advisorLabels(
-    scope: Scope,
-    wanted?: string,
-  ): Promise<{ names: Record<string, string>; branches: Record<string, string> }> {
-    const rows = await this.ctx.db
-      .select({ id: advisors.id, name: advisors.name, branch: branches.name })
-      .from(advisors)
-      .innerJoin(branches, eq(branches.id, advisors.branchId))
-      .where(branchFilter(advisors.branchId, scope, wanted));
-    return {
-      names: Object.fromEntries(rows.map((r) => [r.id, r.name])),
-      branches: Object.fromEntries(rows.map((r) => [r.id, r.branch])),
-    };
-  }
 
   /** Alerts of deleted responses are not open alerts (S-09). */
   private async countOpen(scope: Scope, wanted?: string): Promise<number> {
