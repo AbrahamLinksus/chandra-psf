@@ -981,13 +981,13 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/features/admin-advisor-reports/print/**, src/features/admin-advisor-reports/report/**, src/features/admin-advisor-reports/shared/**, src/components/shared/AdminShell.tsx, src/app/globals.css, tests/unit/admin-advisor-reports/print/**
 - Context: SPEC US-36, F-11 step 9, §5.1 S-38 · LLD-phase2 §28.6 (Print) · files: docs/wireframes/admin-advisor-report-print.html, src/features/admin-advisor-reports/report/* · read node_modules/next/dist/docs (metadata / title) first
 - Why separate: CSS-only print path that touches the shared admin shell and global stylesheet; disjoint from T-48.
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] "Print" calls the browser print; in print media there is no sidebar, bottom bar, tabs, pickers, buttons or on-screen flagged list; A4 portrait with 12 mm margins, black on white
-  - [ ] S-38: header "Advisor report · Suresh · Velachery", "7 Nov – 6 Dec 2026 · compared with 8 Oct – 6 Nov 2026", "Printed 6 Dec 2026, 14:05 IST by Meena" (time taken at print); numbers table rows "Score /100 · 82 · 74 · +8" and "Avg overall satisfaction · 4.1 · 4.2 · −0.1"; the trend chart at a fixed size; category scores as a 5-row table
-  - [ ] Printed flagged table lists JC-24-1042, JC-24-1063, JC-24-1071 with low ratings, callback slot and alert status, and contains no customer name or phone number (unit test on the print blocks)
-  - [ ] Page title "Advisor report – Suresh – 7 Nov–6 Dec 2026" (suggested PDF name); the screen view is unchanged; a print-media screenshot in `.results/T-49/`
-- Result: —
+  - [x] "Print" calls the browser print; in print media there is no sidebar, bottom bar, tabs, pickers, buttons or on-screen flagged list; A4 portrait with 12 mm margins, black on white
+  - [x] S-38: header "Advisor report · Suresh · Velachery", "7 Nov – 6 Dec 2026 · compared with 8 Oct – 6 Nov 2026", "Printed 6 Dec 2026, 14:05 IST by Meena" (time taken at print); numbers table rows "Score /100 · 82 · 74 · +8" and "Avg overall satisfaction · 4.1 · 4.2 · −0.1"; the trend chart at a fixed size; category scores as a 5-row table
+  - [x] Printed flagged table lists JC-24-1042, JC-24-1063, JC-24-1071 with low ratings, callback slot and alert status, and contains no customer name or phone number (unit test on the print blocks)
+  - [x] Page title "Advisor report – Suresh – 7 Nov–6 Dec 2026" (suggested PDF name); the screen view is unchanged; a print-media screenshot in `.results/T-49/`
+- Result: approved 2026-12-06 · A4 print view, name-free projection (no names/phones, tested), questions expanded, chart + data table · review 0 major · check.sh ✅
 
 ### T-50 · Advisor report scenario tests S-31 – S-38 (regression)
 - Owner: tester

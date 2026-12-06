@@ -14,7 +14,7 @@
 | Runners | on |
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
-| Milestone | M7 · Advisor performance reports (CR-3) — 3/7 |
+| Milestone | M7 · Advisor performance reports (CR-3) — 4/7 |
 | Next step | M7: T-48 (matrix + 30-day fix) ∥ T-49 (print view) in progress → T-50 ∥ T-51 → M7-docs. Checks with VITEST_MAX_WORKERS=6; one full check at a time. |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
