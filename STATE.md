@@ -7,7 +7,7 @@
 | Problem | Mobile-first post-service feedback (PSF) system for Chandra Honda: WhatsApp links → step form → admin analytics + alerts. Demo phase = clickable UI on mock data, built to become fully interactive later. |
 | Repo | AbrahamLinksus/chandra-psf (public) |
 | Local folder | C:/Users/Jake/chandraProject (Windows 11, Git Bash; worktrees in C:/Users/Jake/chandraProject-wt/; start sessions in C:/Users/Jake/chandraProject) |
-| Status | Complete |
+| Status | In progress (post-handover fix) |
 | Stage | 8 Handover (phase 2 + CR-2) |
 | Design | one design step (one Next.js app, no outside services) |
 | Plugin | dev-team-setup 1.1.0 |
@@ -15,7 +15,7 @@
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
 | Milestone | M5 done · M6 (CR-2 questionnaire v2) done: T-37r, T-38..T-42, T-43r |
-| Next step | Handover approved (D-51 minors waived, D-52 open checks after go-live). Owner steps: clear-feedback on the preview (--database-host); Vercel production setup (T-28 checklist, incl. G-2, G-06, G-W7 checks); Thondamuthur advisor; staff accounts when emails exist. Later work: `/setup-project fix` or `add`; Known minors list for after the demo. |
+| Next step | T-44 Overview card grid + side panel (D-53) on wip/T-44, then back to Complete. Owner go-live steps unchanged (see Notes). |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |
