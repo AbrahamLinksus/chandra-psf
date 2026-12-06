@@ -7,6 +7,7 @@ import { actAs, makeCard, newBranch, type Staff } from "../support-links/helpers
 type Playwright = PlaywrightWorkerArgs["playwright"];
 type Cookies = Awaited<ReturnType<AppApi["request"]["storageState"]>>["cookies"];
 const SHOT = ".results/T-39";
+const SHOT44 = ".results/T-44";
 const TEMP = "Temp-Pass-4471";
 const OWN = "My-Own-Pass-2026!";
 const width = (page: Page): string => String(page.viewportSize()?.width);
@@ -153,9 +154,12 @@ test.describe("T-39 overview analytics on v2", () => {
     await expect(page.getByTestId("category-score").first()).toContainText("100");
     await expect(page.getByTestId("category-question")).toHaveCount(0);
     await page.getByTestId("category-row").first().getByRole("button").click();
-    await expect(page.getByTestId("category-question")).toHaveCount(3);
-    await expect(page.getByTestId("follow-up").first()).toBeVisible();
-    await expect(page.getByText("Rating 5").first()).toBeVisible();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByTestId("category-question")).toHaveCount(3);
+    await expect(dialog.getByTestId("follow-up").first()).toBeVisible();
+    await expect(dialog.getByText("Rating 5").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
     for (const gone of ["Problem breakdown", "Question detail", "Recent comments"]) {
       await expect(page.getByText(gone)).toHaveCount(0);
     }
@@ -165,6 +169,74 @@ test.describe("T-39 overview analytics on v2", () => {
     await expect(score.first()).toContainText("100");
     await expect(page.getByTestId("advisor-score").first()).toHaveText("100 /100");
     await page.screenshot({ path: `${SHOT}/overview-expanded-${width(page)}.png`, fullPage: true });
+  });
+
+  test("T-44 category scores are a card grid (3 / 2 / 1 per row) with a side panel", async ({
+    page,
+    playwright,
+    baseURL,
+  }) => {
+    const s = await scene(playwright, String(baseURL), "Grid", 3, 3);
+    await openAs(page, s);
+    const cards = page.getByTestId("category-row");
+    await expect(cards).toHaveCount(5);
+    const perRow = async (): Promise<number> => {
+      const tops = await cards.evaluateAll((els) =>
+        els.map((e) => Math.round(e.getBoundingClientRect().top)),
+      );
+      return tops.filter((t) => t === tops[0]).length;
+    };
+    const noOverflow = async (): Promise<void> => {
+      const boxes = await cards.evaluateAll((els) =>
+        els.map((e) => {
+          const card = e.getBoundingClientRect();
+          const bar = e.querySelector('[data-slot="progress"]')?.getBoundingClientRect();
+          return {
+            card: card.width,
+            bar: bar?.width ?? 0,
+            right: card.right,
+            barRight: bar?.right ?? 0,
+          };
+        }),
+      );
+      for (const b of boxes) {
+        expect(b.bar).toBeGreaterThan(0);
+        expect(b.bar).toBeLessThanOrEqual(b.card);
+        expect(b.barRight).toBeLessThanOrEqual(b.right + 0.5);
+      }
+    };
+    const w = page.viewportSize()?.width ?? 0;
+    const sizes: [number, number, number][] =
+      w === 360
+        ? [[360, 780, 1]]
+        : [
+            [1440, 900, 3],
+            [768, 1024, 2],
+            [360, 780, 1],
+          ];
+    for (const [vw, vh, expected] of sizes) {
+      await page.setViewportSize({ width: vw, height: vh });
+      await expect.poll(perRow).toBe(expected);
+      await noOverflow();
+      await page.screenshot({ path: `${SHOT44}/overview-${String(vw)}.png`, fullPage: true });
+    }
+    const first = cards.first().getByRole("button");
+    await expect(first).toHaveAttribute("aria-label", /^.+, score 100 out of 100$/);
+    await expect(cards.first().getByTestId("category-score")).toContainText("100 / 100");
+    await page.setViewportSize({ width: w, height: w === 360 ? 780 : 900 });
+    await first.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByTestId("category-question")).toHaveCount(3);
+    await page.screenshot({ path: `${SHOT44}/panel-${String(w)}.png` });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(first).toBeFocused();
+    await first.click();
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(first).toBeFocused();
   });
 
   test("an advisor with under 3 responses has no score, only a dash", async ({

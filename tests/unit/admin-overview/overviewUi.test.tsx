@@ -104,10 +104,11 @@ describe("CategoryScores", () => {
     expect(screen.queryAllByTestId("category-question")).toHaveLength(0);
     const first = screen.getAllByTestId("category-row")[0] as HTMLElement;
     fireEvent.click(within(first).getByRole("button"));
-    expect(within(first).getAllByTestId("category-question")).toHaveLength(3);
-    expect(within(first).getAllByTestId("follow-up")[0]?.textContent).toContain("Poor workmanship");
-    expect(first.textContent).toContain("Rating 4");
-    expect(first.textContent).toContain("Partially");
+    const panel = screen.getByTestId("category-panel");
+    expect(within(panel).getAllByTestId("category-question")).toHaveLength(3);
+    expect(within(panel).getAllByTestId("follow-up")[0]?.textContent).toContain("Poor workmanship");
+    expect(panel.textContent).toContain("Rating 4");
+    expect(panel.textContent).toContain("Partially");
     expect(within(first).getAllByTestId("category-score")[0]?.textContent).toContain("/ 100");
   });
   it("no Problem breakdown, Question detail or Recent comments blocks", () => {

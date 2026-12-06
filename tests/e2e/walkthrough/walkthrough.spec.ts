@@ -179,10 +179,9 @@ test.describe("T-11b DoD 3-8: two devices, one visit", () => {
     await expect(tile("Callbacks requested")).toContainText("2"); // Farida's and Ramesh's
     await expect(tile("Responses")).toContainText("2");
     const category = tabA.getByTestId("category-row").first();
-    await expect(category.getByRole("button")).toHaveAttribute("aria-expanded", "false");
     await category.getByRole("button").click();
-    await expect(category.getByRole("button")).toHaveAttribute("aria-expanded", "true");
-    await expect(category.getByTestId("category-question").first()).toBeVisible();
+    const panel = tabA.getByRole("dialog");
+    await expect(panel.getByTestId("category-question").first()).toBeVisible();
     await shot(tabA, "journey-7b-overview");
 
     // --- Everything is in the audit, with the branch ---
