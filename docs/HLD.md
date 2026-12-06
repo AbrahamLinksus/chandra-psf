@@ -1,6 +1,6 @@
 # High-level design — Chandra Honda PSF (phase 2: production)
 
-> CR-1. System view only; module detail is in `docs/LLD-phase2.md` (§15–§27), phase-1 modules in `docs/LLD.md` (§0–§14). Product rules: `docs/SPEC.md`. Diagram source: `.results/lld/dataflow-phase2.mmd`.
+> CR-1. System view only; module detail is in `docs/LLD-phase2.md` (sections 15–27) and `docs/LLD-phase2-reports.md` (section 28), phase-1 modules in `docs/LLD.md` (§0–§14). Product rules: `docs/SPEC.md`. Diagram source: `.results/lld/dataflow-phase2.mmd`.
 
 ## Problem & goal
 Turn the browser-only demo into the dealership's production system: one shared server and database, real staff sign-in, several branches whose data is kept apart, job cards typed in by support, customer links that work on any phone, DPDP basics (notice, 3-year retention, access/erasure, backups). Starts empty: question set v1 + one main admin.

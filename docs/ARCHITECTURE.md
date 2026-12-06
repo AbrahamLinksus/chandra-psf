@@ -1,6 +1,6 @@
 # Architecture (as built) — Chandra Honda PSF, phase 2 (production) with questionnaire v2
 
-> Final, as-built description written at handover, from the code, not from the original plan. Deviations from the plan are listed in §7. Section numbers like "LLD §17.3" point at `docs/LLD-phase2.md` (phase 2, §15–§27) and `docs/LLD.md` (phase 1, §0–§14, still valid where phase 2 amends rather than replaces it); both are synced to the same code.
+> Final, as-built description written at handover, from the code, not from the original plan. Deviations from the plan are listed in §7. Section numbers like "LLD §17.3" point at `docs/LLD-phase2.md` (phase 2, §15–§27) and `docs/LLD-phase2-reports.md` (§28 Advisor reports) and `docs/LLD.md` (phase 1, §0–§14, still valid where phase 2 amends rather than replaces it); both are synced to the same code.
 
 ## 1. What it is
 A post-service feedback system for a Honda dealership with several branches. Support staff look up or enter a job card and send the customer a WhatsApp link; the customer answers a short phone form (questionnaire v2: ten questions in six steps, the last one a callback request with a time slot); admins see an overview dashboard, an alert queue for unhappy or callback-requesting customers, editable and deletable responses, an audit log, users, branches, advisors, and (main admin only) customer search, CSV export and erasure. A daily job applies the retention rules.

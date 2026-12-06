@@ -1,6 +1,6 @@
 # Codebase walkthrough — Chandra Honda PSF, phase 2 (production) with questionnaire v2
 
-> A guided tour for a new developer: understand, own and explain this code. Pairs with `docs/ARCHITECTURE.md` (what and why), `docs/LLD-phase2.md` (phase-2 reference sections §15–§27) and `docs/LLD.md` (phase-1 sections still in force). Line numbers are as built at handover and may drift by a few lines.
+> A guided tour for a new developer: understand, own and explain this code. Pairs with `docs/ARCHITECTURE.md` (what and why), `docs/LLD-phase2.md` (phase-2 reference sections §15–§27) and `docs/LLD-phase2-reports.md` (§28 Advisor reports) and `docs/LLD.md` (phase-1 sections still in force). Line numbers are as built at handover and may drift by a few lines.
 
 ## 1. Read these first (in order)
 1. `docs/ARCHITECTURE.md`: the diagram and component table; five minutes to know where everything lives.
