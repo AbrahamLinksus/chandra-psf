@@ -2,6 +2,7 @@ import type { AnalyticsInput, AnswerMap, Filters, Metric, OverviewData } from ".
 import { buildAdvisors } from "./advisors";
 import { buildCategories } from "./categories";
 import { matches, previousPeriod } from "./filters";
+import { callbacks, responseRate } from "./rates";
 import { avgRating, delta, yesPercent } from "./stats";
 import { buildTrend } from "./trend";
 
@@ -13,24 +14,6 @@ function metric(value: number | null, previous: number | null): Metric {
 
 function inScope(input: AnalyticsInput, f: Filters): ResponseRow[] {
   return input.responses.filter((r) => matches(r.jobCard, f));
-}
-
-/** Completed / eligible visits in scope; cancelled and replaced visits are left out (S-14). A
- * visit counts as completed only while it still has a live response (S-09). Null with no visits. */
-function responseRate(input: AnalyticsInput, f: Filters): number | null {
-  const answered = new Set(input.responses.map((r) => r.visit.id));
-  const eligible = input.visits.filter(
-    (v) => matches(v.jobCard, f) && v.visit.cancelledAt === null && v.visit.replacedBy === null,
-  );
-  if (eligible.length === 0) return null;
-  const done = eligible.filter((v) => v.visit.completedAt !== null && answered.has(v.visit.id));
-  return Math.round((done.length / eligible.length) * 100);
-}
-
-/** Responses with Q10 = Yes; null with no responses (shown as "—"). */
-function callbacks(rows: ResponseRow[]): number | null {
-  if (rows.length === 0) return null;
-  return rows.filter((r) => r.response.answers.Q10 === "Yes").length;
 }
 
 function kpisFor(input: AnalyticsInput, f: Filters): Omit<OverviewData["kpis"], "openAlerts"> {

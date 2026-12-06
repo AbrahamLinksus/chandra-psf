@@ -33,3 +33,11 @@ export const JOB_CARD_NO_MAX = 20;
 export const CUSTOMER_NAME_MAX = 80;
 export const REG_NO_MIN = 6;
 export const REG_NO_MAX = 12;
+
+// Phase 2: advisor reports (SPEC F-11, LLD-phase2 s28.2)
+export const REPORT_PRESET_DAYS = { "7d": 7, "30d": 30, "90d": 90, "365d": 365 } as const;
+export const REPORT_MAX_DAYS = 1096;
+export const DAY_BUCKET_MAX_DAYS = 31;
+export const WEEK_BUCKET_MAX_DAYS = 92;
+export const FLAGGED_LIMIT = 500;
+export const LOW_RATING_MAX = 2;

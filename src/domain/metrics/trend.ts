@@ -1,4 +1,4 @@
-import { addDays, daysBetween } from "../time";
+import { addDays, daysBetween, mondayOf } from "../time";
 import type { AnswerMap, Filters, ISODate, OverviewData } from "../types";
 import { avgRating, yesPercent } from "./stats";
 
@@ -11,13 +11,8 @@ export interface DatedAnswers {
   answers: AnswerMap;
 }
 
-function weekStart(d: ISODate): ISODate {
-  const weekday = new Date(`${d}T00:00:00.000Z`).getUTCDay();
-  return addDays(d, -((weekday + 6) % DAYS_PER_WEEK));
-}
-
 function bucketOf(d: ISODate, granularity: Trend["granularity"]): ISODate {
-  return granularity === "week" ? weekStart(d) : `${d.slice(0, 7)}-01`;
+  return granularity === "week" ? mondayOf(d) : `${d.slice(0, 7)}-01`;
 }
 
 function nextBucket(b: ISODate, granularity: Trend["granularity"]): ISODate {

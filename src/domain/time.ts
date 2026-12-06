@@ -28,6 +28,31 @@ export function addDays(d: ISODate, n: number): ISODate {
   return date.toISOString().slice(0, 10);
 }
 
+/** The Monday on or before `d` (weeks start Monday). */
+export function mondayOf(d: ISODate): ISODate {
+  const weekday = utcMidnight(d).getUTCDay();
+  return addDays(d, -((weekday + 6) % 7));
+}
+
+/** First day of the month after the one `d` falls in. */
+export function nextMonthStart(d: ISODate): ISODate {
+  const date = utcMidnight(`${d.slice(0, 7)}-01`);
+  date.setUTCMonth(date.getUTCMonth() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Last day of the month `d` falls in. */
+export function monthEnd(d: ISODate): ISODate {
+  return addDays(nextMonthStart(d), -1);
+}
+
+/** True for a real calendar date written YYYY-MM-DD. */
+export function isRealDate(d: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const date = new Date(`${d}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === d;
+}
+
 /** Whole days from `a` to `b` (b - a). */
 export function daysBetween(a: ISODate, b: ISODate): number {
   return Math.round(

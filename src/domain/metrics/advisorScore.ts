@@ -24,13 +24,12 @@ function answerScore(code: QuestionCode, a: AnswerMap): number | null {
 }
 
 /**
- * Weighted advisor score /100 as a whole number, or null under ADVISOR_MIN_RESPONSES responses.
+ * Weighted score /100 as a whole number with no response minimum (reports and Matrix, D-54).
  * Each weighted question is averaged over the responses that answered it; the weighted mean is
  * re-normalised over the questions with at least one answer (a question nobody answered does not
  * drag the score down). Null when no weighted question was answered at all.
  */
-export function advisorScore(list: AnswerMap[]): number | null {
-  if (list.length < ADVISOR_MIN_RESPONSES) return null;
+export function weightedScore(list: AnswerMap[]): number | null {
   let total = 0;
   let weights = 0;
   for (const [code, weight] of Object.entries(ADVISOR_WEIGHTS) as [QuestionCode, number][]) {
@@ -40,4 +39,9 @@ export function advisorScore(list: AnswerMap[]): number | null {
     weights += weight;
   }
   return weights === 0 ? null : Math.round(total / weights);
+}
+
+/** The Overview ranking's score: `weightedScore`, but null under ADVISOR_MIN_RESPONSES responses (D-47). */
+export function advisorScore(list: AnswerMap[]): number | null {
+  return list.length < ADVISOR_MIN_RESPONSES ? null : weightedScore(list);
 }

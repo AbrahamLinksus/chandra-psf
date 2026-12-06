@@ -1,12 +1,6 @@
-export type ScoreBand = "good" | "fair" | "poor" | "none";
+import type { ScoreBand } from "@/domain/metrics/bands";
 
-/** Green >= 75, amber 50-74, red < 50 (D-53). */
-export function scoreBand(score: number | null): ScoreBand {
-  if (score === null) return "none";
-  if (score >= 75) return "good";
-  if (score >= 50) return "fair";
-  return "poor";
-}
+export { scoreBand, type ScoreBand } from "@/domain/metrics/bands";
 
 /** Tailwind classes that colour the Progress indicator by band (theme tokens only). */
 export const BAND_BAR: Record<ScoreBand, string> = {
