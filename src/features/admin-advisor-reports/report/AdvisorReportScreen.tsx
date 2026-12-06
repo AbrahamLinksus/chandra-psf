@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import type { AdvisorReport } from "@/domain/reportTypes";
 import { advisorReportHref } from "@/lib/advisorReportHref";
+import { PrintReport } from "../print/PrintReport";
+import { toPrintable } from "../print/printRows";
 import { AdvisorTrendChart } from "./AdvisorTrendChart";
 import { FlaggedList } from "./FlaggedList";
 import { HeadlineNumbers } from "./HeadlineNumbers";
@@ -65,34 +67,37 @@ function ReportContent({ advisorId }: { advisorId: string }) {
     router.push(search === "" ? base : `${base}?${search}`);
   };
   return (
-    <div className="grid min-w-0 gap-4">
-      <ReportHeader advisor={data?.advisor} advisorId={advisorId} onPick={pick} />
-      <PeriodPicker state={period} />
-      {error !== undefined && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
-          <p>{error.code === "FORBIDDEN" ? "Not allowed" : error.message}</p>
-          {error.code !== "FORBIDDEN" && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                void queryClient.invalidateQueries({ queryKey: ["analytics", "advisorReport"] });
-              }}
-            >
-              Retry
-            </Button>
-          )}
-        </div>
-      )}
-      {isLoading && <PageSkeleton />}
-      {data !== undefined && <ReportBody report={data} />}
-    </div>
+    <>
+      <div className="grid min-w-0 gap-4 print:hidden">
+        <ReportHeader advisor={data?.advisor} advisorId={advisorId} onPick={pick} />
+        <PeriodPicker state={period} />
+        {error !== undefined && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
+            <p>{error.code === "FORBIDDEN" ? "Not allowed" : error.message}</p>
+            {error.code !== "FORBIDDEN" && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  void queryClient.invalidateQueries({ queryKey: ["analytics", "advisorReport"] });
+                }}
+              >
+                Retry
+              </Button>
+            )}
+          </div>
+        )}
+        {isLoading && <PageSkeleton />}
+        {data !== undefined && <ReportBody report={data} />}
+      </div>
+      {data !== undefined && <PrintReport report={toPrintable(data)} />}
+    </>
   );
 }
 
 export function AdvisorReportScreen({ advisorId }: { advisorId: string }) {
   return (
-    <main className="mx-auto grid max-w-screen-2xl grid-cols-1 gap-4 p-4 sm:p-6">
+    <main className="mx-auto grid max-w-screen-2xl grid-cols-1 gap-4 p-4 sm:p-6 print:p-0">
       <Suspense fallback={<PageSkeleton />}>
         <ReportContent advisorId={advisorId} />
       </Suspense>

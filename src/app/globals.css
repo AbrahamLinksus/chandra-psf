@@ -123,3 +123,87 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Print: A4 portrait, black on white; the app chrome is hidden (advisor report print, T-49). */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  [data-admin-shell] {
+    display: block !important;
+    background: #fff !important;
+    min-height: 0 !important;
+  }
+  [data-admin-shell] > aside,
+  [data-admin-shell] > nav,
+  [data-sonner-toaster],
+  [data-radix-popper-content-wrapper],
+  [role="dialog"] {
+    display: none !important;
+  }
+  .print-report {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: #000;
+  }
+  .print-report h1,
+  .print-report h2,
+  .print-report h3 {
+    font-weight: 700;
+  }
+  .print-report h1 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .print-report h2 {
+    font-size: 13px;
+    margin: 14px 0 6px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 3px;
+    break-after: avoid;
+  }
+  .print-report h3 {
+    font-size: 11px;
+    margin: 8px 0 2px;
+  }
+  .print-report ul {
+    margin: 0;
+    padding-left: 16px;
+    list-style: disc;
+  }
+  .print-report .muted {
+    color: #444;
+    font-size: 10px;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-table th,
+  .print-table td {
+    border: 1px solid #888;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  .print-table th {
+    background: #eee;
+  }
+  .print-table .num {
+    text-align: right;
+  }
+  .print-table tr,
+  .print-avoid-break,
+  .print-report svg {
+    break-inside: avoid;
+  }
+  .print-table thead {
+    display: table-header-group;
+  }
+}

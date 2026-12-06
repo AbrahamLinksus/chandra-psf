@@ -26,10 +26,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-secondary/40 md:flex">
+    <div className="min-h-screen bg-secondary/40 md:flex" data-admin-shell>
       <AdminSidebar nav={nav} active={active} count={count} actions={actions} />
-      <div className="min-w-0 flex-1 pb-16 md:pb-0">
-        <div className="flex items-center justify-between border-b bg-card px-4 py-2 md:hidden">
+      <div className="min-w-0 flex-1 pb-16 md:pb-0 print:pb-0">
+        <div className="flex items-center justify-between border-b bg-card px-4 py-2 md:hidden print:hidden">
           <span className="font-semibold">Chandra Honda PSF</span>
         </div>
         {children}
