@@ -69,6 +69,7 @@ Keep the support list open in the first window:
   2. **Categories:** five rows (the five steps), each with a score out of 100. Click one, for example "Service Quality & Complaint Resolution", to expand it: the answer counts for each question, with its follow-up answers under it.
   3. **Advisors:** the table has a weighted advisor score. Q4 (advisor behaviour) counts most (30 of 100). An advisor needs at least 3 responses before a score shows, so with one response the score is "—". Say so to the audience; do not read it as 0.
   4. Try a filter (date range, branch or model **Activa**).
+- **Advisor reports** (admin): open **Advisor reports** in the menu for the advisors × months matrix, then open an advisor for the report (period picker, comparison, trend, category cards, low ratings and callbacks). **Print** shows the print view, which has no customer names or phone numbers.
 - **Responses** (admin): the response is listed. Open it to see the answers.
 - **Audit** (admin): newest first. Look for the link, response, alert and user entries you made.
 

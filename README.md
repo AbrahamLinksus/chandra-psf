@@ -2,7 +2,7 @@
 
 A mobile-first web app that replaces the paper post-service questionnaire for Chandra Honda: support staff create a WhatsApp feedback link from a job card, and the customer answers a short form on their phone. An admin console shows the results.
 
-**Status:** phase 2 (CR-1) is built: sign-in and staff accounts on Postgres, job cards and customer links across branches, the customer form with a privacy notice and `/privacy` page, live refresh, admin overview, alerts, responses, audit log, customer privacy requests (find, download, erase) and the daily clean-up. Questionnaire v2 (CR-2) is built: six steps, a callback question and the new Overview (the preview needs the one-time `clear-feedback` step in [docs/DEPLOY.md](docs/DEPLOY.md)). Going live needs the owner's steps in [docs/PRODUCTION.md](docs/PRODUCTION.md) first; until then, use staff test data only. The owner's guide is [OWNER.md](OWNER.md); a local demo is in [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md). The phase 1 demo (sample data, kept in the browser) is frozen at https://chandra-psf.vercel.app (presenter steps in [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md)). Phase 2 design: [docs/LLD-phase2.md](docs/LLD-phase2.md).
+**Status:** phase 2 (CR-1) is built: sign-in and staff accounts on Postgres, job cards and customer links across branches, the customer form with a privacy notice and `/privacy` page, live refresh, admin overview, alerts, responses, audit log, customer privacy requests (find, download, erase) and the daily clean-up. Questionnaire v2 (CR-2) is built: six steps, a callback question and the new Overview (the preview needs the one-time `clear-feedback` step in [docs/DEPLOY.md](docs/DEPLOY.md)). Advisor performance reports (CR-3, M7) are built: the advisors × months matrix and the per-advisor report, computed from existing data (no migration). Going live needs the owner's steps in [docs/PRODUCTION.md](docs/PRODUCTION.md) first; until then, use staff test data only. The owner's guide is [OWNER.md](OWNER.md); a local demo is in [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md). The phase 1 demo (sample data, kept in the browser) is frozen at https://chandra-psf.vercel.app (presenter steps in [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md)). Phase 2 design: [docs/LLD-phase2.md](docs/LLD-phase2.md).
 
 ## Architecture
 
@@ -45,7 +45,12 @@ Phase 2 (what runs now):
 - **Staff sign-in** with email and password, sessions that end after 2 hours idle for support and 12 hours idle for admins, sign-out, and a lock after repeated wrong passwords. A user with a one-time password sets their own at first sign-in.
 - **Support:** look up a job card (case, spaces and dashes ignored) or save a new one, edit the mobile number, generate a link, send it on WhatsApp, copy it, resend or regenerate. Links belong to the branch: **My links** and **All branch links**.
 - **Customer form** at `/f/<token>`: six steps, a callback question with a time slot, a privacy notice and the `/privacy` page. Expired, used and invalid links show their own pages.
-- **Admin:** overview (KPI tiles, category scores, advisor table), alerts for low ratings and callback requests, responses (edit, delete to Recently deleted, restore), audit log, users, branches, advisors, and customers (search, CSV download, erase, main admin only).
+- **Admin:** overview (KPI tiles, category scores, advisor table; advisor names link to their report), alerts for low ratings and callback requests, responses (edit, delete to Recently deleted, restore), audit log, users, branches, advisors, and customers (search, CSV download, erase, main admin only).
+- **Advisor reports (admin, menu item "Advisor reports"):**
+  - **Matrix:** advisors × months (last 6, 12 or 24 months) for a chosen metric (score, behaviour, on time, satisfaction, links, responses, response rate, problems, category scores), with colour bands. Main admins can filter by branch.
+  - **Advisor report:** a period (Last 7 days, Last 30 days, Last 3 months, Last 12 months, or a custom range) compared with the previous period of the same length. Shows numbers, a trend chart by day, week or month, category score cards, and low ratings (1–2) and callbacks with links to the alerts.
+  - **Print / save as PDF:** the report's print view leaves out customer names and phone numbers.
+- **Last 30 days** means exactly 30 days (today and the 29 days before) on the Overview, Responses and the advisor reports.
 - **Live refresh:** staff screens refresh every 30 seconds while the tab is visible and in use.
 - **Daily clean-up:** applies the retention rules, purges deleted responses and clears expired sessions (scheduled by `vercel.json`).
 
@@ -169,10 +174,10 @@ The first run needs the Chromium browser for Playwright: `pnpm exec playwright i
 **Windows 11:** use Git Bash (the scripts are bash). Before `scripts/check.sh`, run this in the same shell:
 
 ```bash
-export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=win64 NODE_OPTIONS=--max-old-space-size=4096
+export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=win64 NODE_OPTIONS=--max-old-space-size=4096 VITEST_MAX_WORKERS=6
 ```
 
-`scripts/check.sh` otherwise assumes the Ubuntu Playwright browsers, and Vitest can run out of memory without the larger heap. Put gitleaks on the PATH, or at `~/.cache/chandra-psf/tools/gitleaks` (the name `check.sh` looks for).
+`scripts/check.sh` otherwise assumes the Ubuntu Playwright browsers, and Vitest can run out of memory without the larger heap. `VITEST_MAX_WORKERS=6` caps the test workers: on many-core machines the default worker count makes the PGlite server tests time out. Put gitleaks on the PATH, or at `~/.cache/chandra-psf/tools/gitleaks` (the name `check.sh` looks for).
 
 ## How to extend
 
@@ -191,7 +196,7 @@ src/
                   api/rpc/ (the one RPC route), api/cron/daily/ (daily clean-up)
   features/       one folder per screen area: auth, account, support, feedback-form, privacy,
                   admin-overview, admin-alerts, admin-responses, admin-audit, admin-users,
-                  admin-branches, admin-customers
+                  admin-branches, admin-customers, admin-advisor-reports (matrix, report, print)
   components/     ui/ (shadcn/ui components) and shared/ (AdminShell, RoleGuard, adminNav.ts, ...)
   hooks/          data hooks (useRepoQuery, useRepoMutation, useLiveInvalidation, useSession, ...)
   data/access/    DataAccess interface and one interface per repo (the contract)
