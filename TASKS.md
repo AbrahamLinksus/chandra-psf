@@ -936,14 +936,14 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/server/repos/analytics.ts, src/server/repos/analyticsRows.ts, src/server/rpc/analytics.ts, src/data/access/repos/analytics.ts, tests/support/fakeDataAccess.ts, tests/unit/server/analytics/**, tests/unit/server/scope-matrix/scopeMatrix.test.ts
 - Context: SPEC US-33, US-35, US-36 (scope), US-29, F-11 edge cases, §5.1 S-34 S-35 S-37 · LLD-phase2 §19, §28.3, §28.4, §28.5 · files: src/server/repos/analytics.ts, src/server/rpc/analytics.ts, src/server/scope.ts, src/data/access/repos/analytics.ts
 - Why separate: the only task that changes the frozen access contract (owner-approved) and the server scope; the screens build on its methods.
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] `analytics.getAdvisorReport(id, period)` and `analytics.getAdvisorMatrix({ months, metric, branchId })` exist on `AnalyticsRepo`, the RPC registry and the fake data access; zod rejects months other than 6 / 12 / 24 and unknown metrics; a period over 3 years → VALIDATION "Choose a period of at most 3 years"
-  - [ ] Scope on a two-branch PGlite fixture: Tambaram admin asking for Suresh (Velachery) → NOT_FOUND "Not found", same reply as an unknown id; support → FORBIDDEN; a branch admin's `branchId` never widens the Matrix; the main admin's Matrix with no branch shows both branches; the scope-matrix rows of LLD §28.5 are added and the whole matrix passes (S-34)
-  - [ ] Deleted and erased: deleting one of Suresh's 15 responses → responses 14, rate 70 %; restoring → 15 / 75 %; an erased customer's response still counts and comes back with `customerName` null (S-37); phone and reg. no are never in the reply
-  - [ ] Deactivated advisor Vijay (last card 18 Nov) is reportable for 8 Sep – 6 Dec (9 links, 7 responses, Score 64); in the Matrix he appears for Last 12 and Last 6 months and is absent when no shown month has his links (S-35)
-  - [ ] Measured on a seeded set of 24 months × 2 branches: a 24-month all-branches Matrix and a 365-day report return under 1.5 s p95 locally; the numbers are written in the Result (index trigger LLD §28.4)
-- Result: —
+  - [x] `analytics.getAdvisorReport(id, period)` and `analytics.getAdvisorMatrix({ months, metric, branchId })` exist on `AnalyticsRepo`, the RPC registry and the fake data access; zod rejects months other than 6 / 12 / 24 and unknown metrics; a period over 3 years → VALIDATION "Choose a period of at most 3 years"
+  - [x] Scope on a two-branch PGlite fixture: Tambaram admin asking for Suresh (Velachery) → NOT_FOUND "Not found", same reply as an unknown id; support → FORBIDDEN; a branch admin's `branchId` never widens the Matrix; the main admin's Matrix with no branch shows both branches; the scope-matrix rows of LLD §28.5 are added and the whole matrix passes (S-34)
+  - [x] Deleted and erased: deleting one of Suresh's 15 responses → responses 14, rate 70 %; restoring → 15 / 75 %; an erased customer's response still counts and comes back with `customerName` null (S-37); phone and reg. no are never in the reply
+  - [x] Deactivated advisor Vijay (last card 18 Nov) is reportable for 8 Sep – 6 Dec (9 links, 7 responses, Score 64); in the Matrix he appears for Last 12 and Last 6 months and is absent when no shown month has his links (S-35)
+  - [x] Measured on a seeded set of 24 months × 2 branches: a 24-month all-branches Matrix and a 365-day report return under 1.5 s p95 locally; the numbers are written in the Result (index trigger LLD §28.4)
+- Result: approved 2026-12-06 · getAdvisorReport/getAdvisorMatrix + scope · review 0 major, 7 minor · cov 99 % · perf: report 0.3 s, matrix 0.9 s (36k visits), 1.9 s at 72k worst case (D-58 accepted)
 
 ### T-47 · Advisor report page (shared category cards moved)
 - Owner: frontend-coder
