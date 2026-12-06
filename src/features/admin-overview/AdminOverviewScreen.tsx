@@ -38,6 +38,7 @@ function OverviewContent() {
       <KpiTiles kpis={data.kpis} />
       <OverviewBlocks
         data={data}
+        range={{ from: filters.from, to: filters.to }}
         showBranch={options.branches !== undefined && branchId === undefined}
       />
     </div>

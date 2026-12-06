@@ -123,13 +123,34 @@ describe("AdvisorTable", () => {
       { ...row("Zed", 80), name: "Zed" },
       { ...row("Amy", null), name: "Amy" },
     ];
-    render(<AdvisorTable advisors={rows} showBranch={false} />);
+    render(
+      <AdvisorTable
+        advisors={rows}
+        showBranch={false}
+        range={{ from: "2026-11-01", to: "2026-11-30" }}
+      />,
+    );
     const scores = screen.getAllByTestId("advisor-score").map((e) => e.textContent);
     expect(scores).toEqual(["80 /100", "—", "80 /100", "—"].slice(0, scores.length));
     expect(screen.getAllByTestId("advisor-row")[0]?.textContent).toContain("Zed");
     fireEvent.click(screen.getAllByRole("button", { name: "Advisor" })[0] as HTMLElement);
     fireEvent.click(screen.getAllByRole("button", { name: "Advisor" })[0] as HTMLElement);
     expect(screen.getAllByTestId("advisor-row")[0]?.textContent).toContain("Amy");
+  });
+  it("links each advisor name to the report with the Overview dates", () => {
+    render(
+      <AdvisorTable
+        advisors={[row("Zed", 80)]}
+        showBranch={false}
+        range={{ from: "2026-11-01", to: "2026-11-30" }}
+      />,
+    );
+    const links = screen.getAllByRole("link", { name: "Zed" });
+    expect(links).toHaveLength(2);
+    for (const l of links)
+      expect(l.getAttribute("href")).toBe(
+        "/admin/reports/advisors/Zed?from=2026-11-01&to=2026-11-30",
+      );
   });
 });
 

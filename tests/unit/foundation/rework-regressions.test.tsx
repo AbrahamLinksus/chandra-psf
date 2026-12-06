@@ -43,7 +43,7 @@ describe("useFiltersFromUrl malformed dates (rework)", () => {
     const { from, to } = result.current.filters;
     expect(to).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(to).not.toBe("2026-13");
-    expect(Date.parse(to) - Date.parse(from)).toBe(30 * 86_400_000);
+    expect(Date.parse(to) - Date.parse(from)).toBe(29 * 86_400_000);
     nav.search = "";
   });
 });

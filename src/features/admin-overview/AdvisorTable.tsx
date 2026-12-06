@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { BlockCard, NoData } from "@/components/shared/categories/BlockCard";
 import { MetricValue } from "@/components/shared/MetricValue";
@@ -14,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { OverviewData } from "@/domain/types";
+import { advisorReportHref } from "@/lib/advisorReportHref";
 import { sortAdvisors, type AdvisorRow, type AdvisorSortKey, type SortDir } from "./advisorSort";
 
 interface Column {
@@ -61,8 +63,22 @@ function SortHead(props: { col: Column; sort: Sort; onSort: OnSort }) {
   );
 }
 
-function Cell({ row, col }: { row: AdvisorRow; col: Column }) {
+type Range = { from: string; to: string };
+
+function NameLink({ row, range }: { row: AdvisorRow; range: Range }) {
+  return (
+    <Link
+      href={advisorReportHref(row.advisorId, range)}
+      className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+    >
+      {row.name}
+    </Link>
+  );
+}
+
+function Cell({ row, col, range }: { row: AdvisorRow; col: Column; range: Range }) {
   const v = row[col.key];
+  if (col.key === "name") return <NameLink row={row} range={range} />;
   if (col.format === undefined) return <>{v ?? "—"}</>;
   const value = typeof v === "number" ? v : null;
   if (col.key === "score") {
@@ -76,7 +92,8 @@ function Cell({ row, col }: { row: AdvisorRow; col: Column }) {
   return <MetricValue value={value} format={col.format} />;
 }
 
-function AdvisorCards({ rows, columns }: { rows: AdvisorRow[]; columns: Column[] }) {
+function AdvisorCards(props: { rows: AdvisorRow[]; columns: Column[]; range: Range }) {
+  const { rows, columns, range } = props;
   return (
     <ul className="grid gap-3 md:hidden">
       {rows.map((r) => (
@@ -85,7 +102,9 @@ function AdvisorCards({ rows, columns }: { rows: AdvisorRow[]; columns: Column[]
           data-testid="advisor-card"
           className="grid gap-1 rounded-xl border p-3"
         >
-          <p className="font-medium">{r.name}</p>
+          <p className="font-medium">
+            <NameLink row={r} range={range} />
+          </p>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
             {columns
               .filter((c) => c.key !== "name")
@@ -93,7 +112,7 @@ function AdvisorCards({ rows, columns }: { rows: AdvisorRow[]; columns: Column[]
                 <div key={c.key} className="contents">
                   <dt className="text-muted-foreground">{c.label}</dt>
                   <dd className="text-right">
-                    <Cell row={r} col={c} />
+                    <Cell row={r} col={c} range={range} />
                   </dd>
                 </div>
               ))}
@@ -104,8 +123,14 @@ function AdvisorCards({ rows, columns }: { rows: AdvisorRow[]; columns: Column[]
   );
 }
 
-function AdvisorGrid(props: { rows: AdvisorRow[]; columns: Column[]; sort: Sort; onSort: OnSort }) {
-  const { rows, columns, sort, onSort } = props;
+function AdvisorGrid(props: {
+  rows: AdvisorRow[];
+  columns: Column[];
+  sort: Sort;
+  onSort: OnSort;
+  range: Range;
+}) {
+  const { rows, columns, sort, onSort, range } = props;
   return (
     <div className="hidden md:block">
       <Table>
@@ -121,7 +146,7 @@ function AdvisorGrid(props: { rows: AdvisorRow[]; columns: Column[]; sort: Sort;
             <TableRow key={r.advisorId} data-testid="advisor-row">
               {columns.map((c) => (
                 <TableCell key={c.key} className="px-2">
-                  <Cell row={r} col={c} />
+                  <Cell row={r} col={c} range={range} />
                 </TableCell>
               ))}
             </TableRow>
@@ -155,7 +180,11 @@ function CardSort(props: { columns: Column[]; sort: Sort; onSort: OnSort }) {
   );
 }
 
-export function AdvisorTable(props: { advisors: OverviewData["advisors"]; showBranch: boolean }) {
+export function AdvisorTable(props: {
+  advisors: OverviewData["advisors"];
+  showBranch: boolean;
+  range: Range;
+}) {
   const [sort, setSort] = useState<Sort>({ key: "score", dir: "desc" });
   const onSort: OnSort = (key) => {
     setSort((s) => ({ key, dir: s.key === key && s.dir === "desc" ? "asc" : "desc" }));
@@ -169,8 +198,14 @@ export function AdvisorTable(props: { advisors: OverviewData["advisors"]; showBr
       ) : (
         <>
           <CardSort columns={columns} sort={sort} onSort={onSort} />
-          <AdvisorCards rows={rows} columns={columns} />
-          <AdvisorGrid rows={rows} columns={columns} sort={sort} onSort={onSort} />
+          <AdvisorCards rows={rows} columns={columns} range={props.range} />
+          <AdvisorGrid
+            rows={rows}
+            columns={columns}
+            sort={sort}
+            onSort={onSort}
+            range={props.range}
+          />
         </>
       )}
     </BlockCard>

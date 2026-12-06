@@ -77,7 +77,7 @@ describe("useResponses date range (rework)", () => {
     const [filters] = da.responses.listResponses.mock.calls[0] as unknown as [
       { from: string; to: string },
     ];
-    expect(Date.parse(filters.to) - Date.parse(filters.from)).toBe(30 * 86_400_000);
+    expect(Date.parse(filters.to) - Date.parse(filters.from)).toBe(29 * 86_400_000);
   });
 
   it("URL from/to override the default", async () => {

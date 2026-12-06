@@ -35,10 +35,10 @@ function wrapper(da: unknown) {
 }
 
 describe("useFiltersFromUrl", () => {
-  it("defaults to the last 30 days", () => {
+  it("defaults to exactly the last 30 days (from = to - 29)", () => {
     const { result } = renderHook(() => useFiltersFromUrl(), { wrapper: wrapper({}) });
     const { from, to } = result.current.filters;
-    expect(Date.parse(to) - Date.parse(from)).toBe(30 * 86_400_000);
+    expect(Date.parse(to) - Date.parse(from)).toBe(29 * 86_400_000);
   });
 
   it("reads range, vehicle type, model and advisor from the query; ignores a bad vehicle type", () => {

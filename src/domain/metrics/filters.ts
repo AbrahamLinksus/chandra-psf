@@ -5,7 +5,7 @@ import type { Filters, JobCard } from "../types";
 /** Last DEFAULT_RANGE_DAYS days up to today (IST); same range as `useFiltersFromUrl`. */
 export function defaultFilters(now: Date): Filters {
   const to = istDateOf(now);
-  return { from: addDays(to, -DEFAULT_RANGE_DAYS), to };
+  return { from: addDays(to, -(DEFAULT_RANGE_DAYS - 1)), to };
 }
 
 /** The same-length period immediately before `from`; other filters are kept. */

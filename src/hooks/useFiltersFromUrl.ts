@@ -34,7 +34,10 @@ export function useFiltersFromUrl(): { filters: Filters; setFilters(next: Filter
   const filters = useMemo<Filters>(() => {
     const p = new URLSearchParams(query);
     const to = dateOf(p.get("to")) ?? istDateOf(new Date());
-    const base: Filters = { from: dateOf(p.get("from")) ?? addDays(to, -DEFAULT_RANGE_DAYS), to };
+    const base: Filters = {
+      from: dateOf(p.get("from")) ?? addDays(to, -(DEFAULT_RANGE_DAYS - 1)),
+      to,
+    };
     const vehicleType = vehicleTypeOf(p.get("vehicleType"));
     const model = p.get("model");
     const advisorId = p.get("advisorId");

@@ -4,6 +4,7 @@ import {
   Building2Icon,
   ClipboardListIcon,
   HistoryIcon,
+  TableIcon,
   UserCircleIcon,
   UserSearchIcon,
   WrenchIcon,
@@ -27,6 +28,12 @@ export interface AdminNavItem {
 
 export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin", label: "Overview", icon: BarChart3Icon, tab: true },
+  {
+    href: "/admin/reports/advisors",
+    label: "Advisor reports",
+    icon: TableIcon,
+    tab: false,
+  },
   { href: "/admin/alerts", label: "Alerts", icon: BellIcon, badge: true, tab: true },
   { href: "/admin/responses", label: "Responses", icon: ClipboardListIcon, tab: true },
   { href: "/admin/responses/deleted", label: "Recently deleted", icon: TrashIcon, tab: false },

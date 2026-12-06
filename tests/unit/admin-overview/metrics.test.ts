@@ -98,8 +98,8 @@ describe("filters (S-11)", () => {
     );
   });
 
-  it("defaultFilters is the last 30 days ending today in IST", () => {
-    expect(defaultFilters(NOW)).toEqual({ from: "2026-02-08", to: "2026-03-10" });
+  it("defaultFilters is exactly 30 days (from = to - 29) ending today in IST", () => {
+    expect(defaultFilters(NOW)).toEqual({ from: "2026-02-09", to: "2026-03-10" });
   });
 
   it("the submit date does not matter, only the service date", () => {

@@ -10,7 +10,12 @@ export function isEmptyOverview(data: OverviewData): boolean {
   return data.kpis.responses.value === null;
 }
 
-export function OverviewBlocks({ data, showBranch }: { data: OverviewData; showBranch: boolean }) {
+export function OverviewBlocks(props: {
+  data: OverviewData;
+  showBranch: boolean;
+  range: { from: string; to: string };
+}) {
+  const { data, showBranch, range } = props;
   if (isEmptyOverview(data)) {
     return (
       <div className="rounded-2xl border bg-card shadow-sm">
@@ -26,7 +31,7 @@ export function OverviewBlocks({ data, showBranch }: { data: OverviewData; showB
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
       <TrendChart trend={data.trend} />
       <CategoryScores scores={data.categoryScores} />
-      <AdvisorTable advisors={data.advisors} showBranch={showBranch} />
+      <AdvisorTable advisors={data.advisors} showBranch={showBranch} range={range} />
     </div>
   );
 }
