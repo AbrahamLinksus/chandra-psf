@@ -1014,3 +1014,15 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
   - [x] Branch admin of Tambaram opening a Velachery advisor's report URL sees "Not found"; support opening `/admin/reports/advisors` sees "You don't have access to this page" (S-34)
   - [x] Print media emulation on the report hides navigation and shows the print header and the flagged table without customer names (S-38); 360 px and 1440 px screenshots of report and Matrix in `.results/T-51/`
 - Result: approved 2026-12-06 · 4 journeys x 360/1440 (menu→matrix→cell→report→print, branch admin, support, keyboard) · review 0 major
+
+### T-52 · Split LLD-phase2 s28 into docs/LLD-phase2-reports.md (D-60)
+- Owner: architect
+- Depends on: M7-docs
+- Files: .devteam/scopes.json, docs/LLD-phase2.md, docs/LLD-phase2-reports.md
+- Context: D-60 · the architect's ready plan in the M7-docs results (LLD-phase2-reports.md split steps)
+- Why separate: docs-only housekeeping after M7.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] .devteam/scopes.json architect write list includes docs/LLD-phase2-*.md (D-60)
+  - [ ] s28 moved verbatim to docs/LLD-phase2-reports.md with the same section numbers; docs/LLD-phase2.md keeps a one-line pointer and is <= 400 lines; cross-refs (HLD, ARCHITECTURE, WALKTHROUGH headers "s15-s27") updated
+- Result: —

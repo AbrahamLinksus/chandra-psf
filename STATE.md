@@ -7,15 +7,15 @@
 | Problem | Mobile-first post-service feedback (PSF) system for Chandra Honda: WhatsApp links → step form → admin analytics + alerts. Demo phase = clickable UI on mock data, built to become fully interactive later. |
 | Repo | AbrahamLinksus/chandra-psf (public) |
 | Local folder | C:/Users/Jake/chandraProject (Windows 11, Git Bash; worktrees in C:/Users/Jake/chandraProject-wt/; start sessions in C:/Users/Jake/chandraProject) |
-| Status | In progress (M7) |
-| Stage | 7 Build (M7, CR-3) |
+| Status | Paused (M7 complete) |
+| Stage | 7 Build — M7 approved (D-59) |
 | Design | one design step (one Next.js app, no outside services) |
 | Plugin | dev-team-setup 1.1.0 |
 | Runners | on |
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
-| Milestone | M7 · Advisor performance reports (CR-3) — 7/7 tasks done; M7-docs next |
-| Next step | M7-docs (architect as-built LLD §28 + docs README) → M7 milestone card. Then: merge main into wip/demo-v2 for the Preview; owner adds Production env vars on Vercel. |
+| Milestone | M7 · Advisor performance reports (CR-3) — done |
+| Next step | Optional: T-52 LLD split (D-60, small docs task). Owner: add Production env vars on Vercel (production build fails with ZodError until then); look at the advisor reports on the demo Preview (wip/demo-v2). Then any new /setup-project fix or add. |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |
@@ -251,6 +251,7 @@ CHECK_NO_COVERAGE=1 scripts/check.sh         # all quality gates
 | task-runner, devops | (rule) | the hook blocks git push, gh and vercel for agents: the Orchestrator pushes wip/* and checks Vercel builds, then resumes the runner |
 
 ## Notes for the next session
+- 2026-12-06: M7 (CR-3 advisor reports) approved; main at the M7-docs merge. wip/demo-v2 fast-forwarded to main so the demo Preview shows the reports. Local runs: VITEST_MAX_WORKERS=6, PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=win64, NODE_OPTIONS=--max-old-space-size=4096, one full check at a time; agents ASCII-only comments. Old worktree folders .old-T-* in chandraProject-wt can be deleted.
 - 2026-12-06: T-44 done. On this 28-core Windows machine run check.sh / taskgit sync / approve with VITEST_MAX_WORKERS=6 (plus PORT, PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=win64, NODE_OPTIONS=--max-old-space-size=4096): default Vitest workers time out the PGlite server tests. T-44 minors: optional shared ScoreText for card + panel; null band uses bg-muted-foreground (harmless).
 - PAUSED 2026-11-25: weekly usage ~10% left. DEADLINE MODE (owner): working model first; fix only what breaks the app, loses data or leaks personal data; everything else → Known minors. Save usage: one task at a time, short briefs, no agent re-reads of whole docs, batch pushes (each wip/* push is a Vercel build). wip/T-23: suite hardened (trace/video off, sentinel test 0 hits; never run on the preview). Its local full check was skipped on the 2026-11-25 merge, so the sync must run it. Owner can sign in at https://chandra-psf-preview-git-wip-t-23-abrahamlinksus-projects.vercel.app (Vercel limit cleared). Neon dev password reset still unconfirmed. T-06b/T-08b/T-09b branches were opened and closed the same day with no code.
 - As of 2026-11-25 the PREVIEW works for sign-in, job cards, links, customer form, live refresh and alerts; Overview, Responses, Audit log and Customers (privacy) server methods are not built (RPC answers UNAVAILABLE).
