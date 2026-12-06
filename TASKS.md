@@ -903,9 +903,9 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/features/admin-overview/**, tests/unit/admin-overview/**, tests/e2e/admin-overview/**
 - Context: D-53, D-47 (category rows + question bars) · files: src/features/admin-overview/*, src/features/admin-alerts/AlertDrawer.tsx (drawer pattern)
 - Why separate: layout-only fix after owner review; data unchanged.
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Category scores show as a grid of cards: 3 per row ≥1280 px, 2 at tablet, 1 at 360 px; each card has the category title, score "/ 100" (or "—" when null) and a short bar coloured by band (green ≥ 75, amber 50–74, red < 50); no bar is wider than its card
-  - [ ] Clicking/tapping a card (keyboard accessible) opens a side panel (full screen on phone) with that category's questions and answer bars, the same data and follow-up breakdown as today; Close and Esc return focus to the card
-  - [ ] Trend chart, KPI tiles, advisor table, filters and all numbers are unchanged; the empty state ("No responses for these filters") still works; existing overview tests pass (updated only for the new layout)
-- Result: —
+  - [x] Category scores show as a grid of cards: 3 per row ≥1280 px, 2 at tablet, 1 at 360 px; each card has the category title, score "/ 100" (or "—" when null) and a short bar coloured by band (green ≥ 75, amber 50–74, red < 50); no bar is wider than its card
+  - [x] Clicking/tapping a card (keyboard accessible) opens a side panel (full screen on phone) with that category's questions and answer bars, the same data and follow-up breakdown as today; Close and Esc return focus to the card
+  - [x] Trend chart, KPI tiles, advisor table, filters and all numbers are unchanged; the empty state ("No responses for these filters") still works; existing overview tests pass (updated only for the new layout)
+- Result: approved 2026-12-06 · 3/3 goals · card grid 3/2/1 with band-coloured bars + question count, side panel with focus return · review 1 major (focus) fixed · pw 200/200, unit 55/55
