@@ -951,14 +951,14 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/features/admin-advisor-reports/report/**, src/features/admin-advisor-reports/shared/**, src/app/admin/reports/advisors/[advisorId]/page.tsx, src/components/shared/categories/**, src/components/shared/scoreBandClasses.ts, src/lib/advisorReportHref.ts, src/features/admin-overview/**, tests/unit/admin-advisor-reports/report/**, tests/unit/admin-overview/**, tests/e2e/admin-overview/**
 - Context: SPEC US-33, US-34, F-11 steps 1–7, §5.1 S-31 S-32 S-33 · LLD-phase2 §28.6 (routes, URL state, hooks, components, T-44 reuse) · files: docs/wireframes/admin-advisor-report.html, src/features/admin-overview/*, src/hooks/useFiltersFromUrl.ts, src/hooks/useRepoQuery.ts · read node_modules/next/dist/docs (dynamic route params) first
 - Why separate: the main new screen; it also moves the T-44 category grid, panel and question bars to `src/components/shared/categories/`, which the Overview must survive unchanged.
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] `/admin/reports/advisors/<Suresh>` (default Last 30 days) shows "7 Nov – 6 Dec 2026 · Compared with 8 Oct – 6 Nov 2026" and the S-31 numbers in Core / Volume / Problems groups: "82 /100 · 15 responses ▲ 8" green, satisfaction "4.1 ▼ 0.1" red, Responses "15 ▲ 3" grey, Callbacks "2 ▲ 1" red, Alerts resolved "1 of 2"; the period lives in the URL (`?period=` or `?from=&to=`) and a copied link reopens the same report
-  - [ ] Period picker switches 7 d / 30 d / 3 m / 12 m / Custom; custom to = 10 Dec 2026 shows "The end date can't be in the future" without a request; the trend draws Score as a line with gaps and Responses as bars by day / week / month (30 / 13 / 13 buckets for 30d / 90d / 365d)
-  - [ ] The five category cards for Suresh only, with "· n responses", open the same side panel as the Overview; the flagged list shows JC-24-1042 (Resolved) · JC-24-1063 (No alert) · JC-24-1071 (Open), each opening `/admin/responses/<id>`; "Erased customer" for an erased one; advisor picker lists inactive advisors under "Inactive" and keeps the period
-  - [ ] S-32 Karthik Last 7 days: Links 4 ▲ 4, Responses 0, Rate 0 % with no arrow, everything else "—" with "No responses in this period"; S-33 Arun "78 /100 · 1 response"; an out-of-scope or unknown advisor → "Not found"
-  - [ ] Overview after the move: same markup and numbers, existing Overview unit and e2e tests pass; 360 px and 1440 px screenshots of the report in `.results/T-47/`
-- Result: —
+  - [x] `/admin/reports/advisors/<Suresh>` (default Last 30 days) shows "7 Nov – 6 Dec 2026 · Compared with 8 Oct – 6 Nov 2026" and the S-31 numbers in Core / Volume / Problems groups: "82 /100 · 15 responses ▲ 8" green, satisfaction "4.1 ▼ 0.1" red, Responses "15 ▲ 3" grey, Callbacks "2 ▲ 1" red, Alerts resolved "1 of 2"; the period lives in the URL (`?period=` or `?from=&to=`) and a copied link reopens the same report
+  - [x] Period picker switches 7 d / 30 d / 3 m / 12 m / Custom; custom to = 10 Dec 2026 shows "The end date can't be in the future" without a request; the trend draws Score as a line with gaps and Responses as bars by day / week / month (30 / 13 / 13 buckets for 30d / 90d / 365d)
+  - [x] The five category cards for Suresh only, with "· n responses", open the same side panel as the Overview; the flagged list shows JC-24-1042 (Resolved) · JC-24-1063 (No alert) · JC-24-1071 (Open), each opening `/admin/responses/<id>`; "Erased customer" for an erased one; advisor picker lists inactive advisors under "Inactive" and keeps the period
+  - [x] S-32 Karthik Last 7 days: Links 4 ▲ 4, Responses 0, Rate 0 % with no arrow, everything else "—" with "No responses in this period"; S-33 Arun "78 /100 · 1 response"; an out-of-scope or unknown advisor → "Not found"
+  - [x] Overview after the move: same markup and numbers, existing Overview unit and e2e tests pass; 360 px and 1440 px screenshots of the report in `.results/T-47/`
+- Result: approved 2026-12-06 · 5/5 goals · report page, period in URL, trend with legend + sr table, category cards shared in components/shared/categories · review 1 major (chart a11y) fixed · pw 204, cov 98 %
 
 ### T-48 · Matrix tab, "Advisor reports" menu, Overview links and 30-day default
 - Owner: frontend-coder
@@ -966,7 +966,7 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/features/admin-advisor-reports/matrix/**, src/app/admin/reports/advisors/page.tsx, src/components/shared/adminNav.ts, src/features/admin-overview/AdvisorTable.tsx, src/features/admin-overview/OverviewBlocks.tsx, src/hooks/useFiltersFromUrl.ts, src/domain/metrics/filters.ts, tests/unit/admin-advisor-reports/matrix/**, tests/unit/admin-overview/**, tests/unit/hooks/**, tests/unit/domain/metrics/filters.test.ts
 - Context: SPEC US-35, US-36 (navigation), F-5 block 4, F-11 steps 1 and 8, §7 Navigation, §5.1 S-34 S-36 · LLD-phase2 §28.6 (routes, URL state, MatrixTable, nav, Overview link) · files: docs/wireframes/admin-advisor-matrix.html, src/features/admin-advisor-reports/shared/*, src/lib/advisorReportHref.ts, src/components/shared/adminNav.ts
 - Why separate: a second screen plus the entry points; disjoint from T-49 so both run after T-47.
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] "Advisor reports" sits right after Overview in the sidebar and under More on mobile, and opens `/admin/reports/advisors` on the Matrix tab; `?tab=report` shows "Choose an advisor" with the picker
   - [ ] S-36 (Velachery, Score, Last 6 months): Suresh Oct "74 · 12" amber, Nov "82 · 14" green; Karthik Oct "50 · 4" amber, Nov "49 · 5" red, Dec "—" uncoloured; metric Responses shows uncoloured counts; the legend explains the bands; tapping Suresh's Nov cell opens his report for 1 – 30 Nov 2026; default sort Whole period high → low, "—" last
@@ -981,7 +981,7 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/features/admin-advisor-reports/print/**, src/features/admin-advisor-reports/report/**, src/features/admin-advisor-reports/shared/**, src/components/shared/AdminShell.tsx, src/app/globals.css, tests/unit/admin-advisor-reports/print/**
 - Context: SPEC US-36, F-11 step 9, §5.1 S-38 · LLD-phase2 §28.6 (Print) · files: docs/wireframes/admin-advisor-report-print.html, src/features/admin-advisor-reports/report/* · read node_modules/next/dist/docs (metadata / title) first
 - Why separate: CSS-only print path that touches the shared admin shell and global stylesheet; disjoint from T-48.
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] "Print" calls the browser print; in print media there is no sidebar, bottom bar, tabs, pickers, buttons or on-screen flagged list; A4 portrait with 12 mm margins, black on white
   - [ ] S-38: header "Advisor report · Suresh · Velachery", "7 Nov – 6 Dec 2026 · compared with 8 Oct – 6 Nov 2026", "Printed 6 Dec 2026, 14:05 IST by Meena" (time taken at print); numbers table rows "Score /100 · 82 · 74 · +8" and "Avg overall satisfaction · 4.1 · 4.2 · −0.1"; the trend chart at a fixed size; category scores as a 5-row table
