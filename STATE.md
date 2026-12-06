@@ -14,8 +14,8 @@
 | Runners | on |
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
-| Milestone | M7 · Advisor performance reports (CR-3) — 5/7 |
-| Next step | M7: T-50 (scenario tests) ∥ T-51 (e2e) in progress → M7-docs → M7 milestone card. Checks with VITEST_MAX_WORKERS=6; one full check at a time. |
+| Milestone | M7 · Advisor performance reports (CR-3) — 7/7 tasks done; M7-docs next |
+| Next step | M7-docs (architect as-built LLD §28 + docs README) → M7 milestone card. Then: merge main into wip/demo-v2 for the Preview; owner adds Production env vars on Vercel. |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |
@@ -220,6 +220,14 @@ CHECK_NO_COVERAGE=1 scripts/check.sh         # all quality gates
 | T-41 | docs/WALKTHROUGH.md | §1 items 6–8, §2 steps 1–8, §3–§6 still describe the phase-1 local store — phase-2 rewrite | ≈30 min |
 | T-41 | tests/unit/server/auth-limits, tests/unit/server/auth | two unused eslint-disable directives | ≈1 min |
 | Windows | vitest | default worker count can hit V8 out-of-memory; check.sh runs need VITEST_MAX_WORKERS=3 | ≈2 min |
+
+<!-- M7 known minors -->
+| T-48 | src/features/admin-advisor-reports/matrix (360 px) | a long advisor name makes the sticky column cover the latest month cell; truncate or max-width the name column | ≈3 min |
+| T-48 | matrix review minors | main admin briefly treated as branch admin until options load; branchId URL param unvalidated (server enforces); th scope/row header; band word only in title; legend hardcodes 75/50 instead of bands.ts; duplicated options query key | ≈15 min |
+| T-47 | AdvisorTrendChart rows | key by label can collide across years; tooltip pointer-only (sr table covers) | ≈3 min |
+| T-46 | src/server/repos/analyticsRows.ts:271-278 | report query loads phone/reg no into server memory (never returned); select only needed columns; 6 more minors in the T-46 review | ≈10 min |
+| T-45 | src/domain/metrics | matrix recomputes every metric per cell; trend.ts duplicates nextMonthStart; stringly typed category metric | ≈10 min |
+| T-50/T-51 | tests | vacuous NaN check in server S-32; fixed 700 ms wait in journey.spec.ts:191; print no-name check should also assert the name shows on screen | ≈10 min |
 
 ## Owner actions (outside the repo)
 - DONE 2026-11-26 (D-48) on the preview (Neon dev): 7 branches (Head Office, RS Puram, Vadavalli, Thondamuthur, PN Palayam, TVS Nagar, Thudiyalur; city Coimbatore) and 14 advisors entered through the app. Thondamuthur has no advisor yet (support can't create job cards there until one is added). Test branch "Velachery (test)" left as is. Staff accounts: add when emails exist. Production: same entries before launch.

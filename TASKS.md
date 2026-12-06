@@ -995,12 +995,12 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: tests/unit/server/analytics/advisorReportScenarios.test.ts, tests/unit/domain/metrics/advisorReportScenarios.test.ts
 - Context: SPEC §5.1 S-31 to S-38, F-11, F-5 · LLD-phase2 §28.2, §28.3, §28.5 · files: tests/unit/server/analytics/*, tests/unit/domain/metrics/*, tests/support/*
 - Why separate: independent check of every CR-3 scenario against the server on PGlite, written by someone other than the coders.
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] S-31, S-32, S-33, S-35, S-36 and S-37 numbers reproduced through `getAdvisorReport` / `getAdvisorMatrix` on one PGlite fixture (two branches, dates as in SPEC §5.1)
-  - [ ] Regression: for Suresh with ≥ 3 responses, the report's Score, behaviour, on time, satisfaction, responses and response rate equal the Overview's numbers for the same dates; the Matrix's Nov cell equals the report for 1 – 30 Nov
-  - [ ] S-34 scope: Tambaram admin → NOT_FOUND for Suresh, support → FORBIDDEN, and no Velachery advisor name appears in any Tambaram reply
-- Result: —
+  - [x] S-31, S-32, S-33, S-35, S-36 and S-37 numbers reproduced through `getAdvisorReport` / `getAdvisorMatrix` on one PGlite fixture (two branches, dates as in SPEC §5.1)
+  - [x] Regression: for Suresh with ≥ 3 responses, the report's Score, behaviour, on time, satisfaction, responses and response rate equal the Overview's numbers for the same dates; the Matrix's Nov cell equals the report for 1 – 30 Nov
+  - [x] S-34 scope: Tambaram admin → NOT_FOUND for Suresh, support → FORBIDDEN, and no Velachery advisor name appears in any Tambaram reply
+- Result: approved 2026-12-06 · S-31..S-38 exact on domain + RPC, report=Overview, matrix=report, scope no-leak · review 0 major
 
 ### T-51 · e2e: advisor reports end to end
 - Owner: tester
@@ -1008,9 +1008,9 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: tests/e2e/advisor-reports/**
 - Context: SPEC US-33 to US-36, F-11, §5.1 S-32 S-34 S-36 S-38 · LLD-phase2 §28.6 · files: tests/e2e/admin-overview/*, tests/support/*
 - Why separate: the browser-level path across menu, Matrix, report, Overview link and print; runs beside T-50 (no shared files).
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Admin: menu "Advisor reports" → Matrix → tap an advisor's month cell → report for that month → switch to Last 3 months → trend by week; Overview advisor name → report with the Overview's dates
-  - [ ] Branch admin of Tambaram opening a Velachery advisor's report URL sees "Not found"; support opening `/admin/reports/advisors` sees "You don't have access to this page" (S-34)
-  - [ ] Print media emulation on the report hides navigation and shows the print header and the flagged table without customer names (S-38); 360 px and 1440 px screenshots of report and Matrix in `.results/T-51/`
-- Result: —
+  - [x] Admin: menu "Advisor reports" → Matrix → tap an advisor's month cell → report for that month → switch to Last 3 months → trend by week; Overview advisor name → report with the Overview's dates
+  - [x] Branch admin of Tambaram opening a Velachery advisor's report URL sees "Not found"; support opening `/admin/reports/advisors` sees "You don't have access to this page" (S-34)
+  - [x] Print media emulation on the report hides navigation and shows the print header and the flagged table without customer names (S-38); 360 px and 1440 px screenshots of report and Matrix in `.results/T-51/`
+- Result: approved 2026-12-06 · 4 journeys x 360/1440 (menu→matrix→cell→report→print, branch admin, support, keyboard) · review 0 major
