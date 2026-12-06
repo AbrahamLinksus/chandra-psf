@@ -966,14 +966,14 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: src/features/admin-advisor-reports/matrix/**, src/app/admin/reports/advisors/page.tsx, src/components/shared/adminNav.ts, src/features/admin-overview/AdvisorTable.tsx, src/features/admin-overview/OverviewBlocks.tsx, src/hooks/useFiltersFromUrl.ts, src/domain/metrics/filters.ts, tests/unit/admin-advisor-reports/matrix/**, tests/unit/admin-overview/**, tests/unit/hooks/**, tests/unit/domain/metrics/filters.test.ts
 - Context: SPEC US-35, US-36 (navigation), F-5 block 4, F-11 steps 1 and 8, §7 Navigation, §5.1 S-34 S-36 · LLD-phase2 §28.6 (routes, URL state, MatrixTable, nav, Overview link) · files: docs/wireframes/admin-advisor-matrix.html, src/features/admin-advisor-reports/shared/*, src/lib/advisorReportHref.ts, src/components/shared/adminNav.ts
 - Why separate: a second screen plus the entry points; disjoint from T-49 so both run after T-47.
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] "Advisor reports" sits right after Overview in the sidebar and under More on mobile, and opens `/admin/reports/advisors` on the Matrix tab; `?tab=report` shows "Choose an advisor" with the picker
-  - [ ] S-36 (Velachery, Score, Last 6 months): Suresh Oct "74 · 12" amber, Nov "82 · 14" green; Karthik Oct "50 · 4" amber, Nov "49 · 5" red, Dec "—" uncoloured; metric Responses shows uncoloured counts; the legend explains the bands; tapping Suresh's Nov cell opens his report for 1 – 30 Nov 2026; default sort Whole period high → low, "—" last
-  - [ ] Main admin: Branch filter, rows "Suresh · Velachery" and "Anand · Tambaram" on All branches; a branch admin has no Branch filter and only their advisors (S-34); at 360 px the table scrolls sideways with the advisor column fixed; "No advisors in this branch yet" when empty
-  - [ ] Overview filtered 1 – 30 Nov 2026: tapping "Suresh" in Advisor performance (table and phone card) opens his report for 1 – 30 Nov 2026 compared with 2 – 31 Oct 2026; Arun still shows "—" there (3-response minimum kept)
-  - [ ] Decision 3: the Overview's default "Last 30 days" is exactly 30 days (`from = to − 29`) in `useFiltersFromUrl` and `defaultFilters`: on 6 Dec 2026 it shows 7 Nov – 6 Dec, the same range as the report's 30-day preset; tests that pinned 31 days are updated; 360 px and 1440 px screenshots of the Matrix in `.results/T-48/`
-- Result: —
+  - [x] "Advisor reports" sits right after Overview in the sidebar and under More on mobile, and opens `/admin/reports/advisors` on the Matrix tab; `?tab=report` shows "Choose an advisor" with the picker
+  - [x] S-36 (Velachery, Score, Last 6 months): Suresh Oct "74 · 12" amber, Nov "82 · 14" green; Karthik Oct "50 · 4" amber, Nov "49 · 5" red, Dec "—" uncoloured; metric Responses shows uncoloured counts; the legend explains the bands; tapping Suresh's Nov cell opens his report for 1 – 30 Nov 2026; default sort Whole period high → low, "—" last
+  - [x] Main admin: Branch filter, rows "Suresh · Velachery" and "Anand · Tambaram" on All branches; a branch admin has no Branch filter and only their advisors (S-34); at 360 px the table scrolls sideways with the advisor column fixed; "No advisors in this branch yet" when empty
+  - [x] Overview filtered 1 – 30 Nov 2026: tapping "Suresh" in Advisor performance (table and phone card) opens his report for 1 – 30 Nov 2026 compared with 2 – 31 Oct 2026; Arun still shows "—" there (3-response minimum kept)
+  - [x] Decision 3: the Overview's default "Last 30 days" is exactly 30 days (`from = to − 29`) in `useFiltersFromUrl` and `defaultFilters`: on 6 Dec 2026 it shows 7 Nov – 6 Dec, the same range as the report's 30-day preset; tests that pinned 31 days are updated; 360 px and 1440 px screenshots of the Matrix in `.results/T-48/`
+- Result: approved 2026-12-06 · matrix tab, Advisor reports nav, Overview name links, exact 30 days on Overview/Responses/reports (D-57) · review 0 major 6 minor · check.sh ✅
 
 ### T-49 · Print / Save as PDF layout of the advisor report
 - Owner: frontend-coder
@@ -995,7 +995,7 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: tests/unit/server/analytics/advisorReportScenarios.test.ts, tests/unit/domain/metrics/advisorReportScenarios.test.ts
 - Context: SPEC §5.1 S-31 to S-38, F-11, F-5 · LLD-phase2 §28.2, §28.3, §28.5 · files: tests/unit/server/analytics/*, tests/unit/domain/metrics/*, tests/support/*
 - Why separate: independent check of every CR-3 scenario against the server on PGlite, written by someone other than the coders.
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] S-31, S-32, S-33, S-35, S-36 and S-37 numbers reproduced through `getAdvisorReport` / `getAdvisorMatrix` on one PGlite fixture (two branches, dates as in SPEC §5.1)
   - [ ] Regression: for Suresh with ≥ 3 responses, the report's Score, behaviour, on time, satisfaction, responses and response rate equal the Overview's numbers for the same dates; the Matrix's Nov cell equals the report for 1 – 30 Nov
@@ -1008,7 +1008,7 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
 - Files: tests/e2e/advisor-reports/**
 - Context: SPEC US-33 to US-36, F-11, §5.1 S-32 S-34 S-36 S-38 · LLD-phase2 §28.6 · files: tests/e2e/admin-overview/*, tests/support/*
 - Why separate: the browser-level path across menu, Matrix, report, Overview link and print; runs beside T-50 (no shared files).
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] Admin: menu "Advisor reports" → Matrix → tap an advisor's month cell → report for that month → switch to Last 3 months → trend by week; Overview advisor name → report with the Overview's dates
   - [ ] Branch admin of Tambaram opening a Velachery advisor's report URL sees "Not found"; support opening `/admin/reports/advisors` sees "You don't have access to this page" (S-34)
