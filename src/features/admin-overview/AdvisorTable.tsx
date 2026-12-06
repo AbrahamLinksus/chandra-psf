@@ -2,6 +2,7 @@
 
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useState } from "react";
+import { BlockCard, NoData } from "@/components/shared/categories/BlockCard";
 import { MetricValue } from "@/components/shared/MetricValue";
 import type { MetricFormat } from "@/components/shared/formatMetric";
 import {
@@ -14,7 +15,6 @@ import {
 } from "@/components/ui/table";
 import type { OverviewData } from "@/domain/types";
 import { sortAdvisors, type AdvisorRow, type AdvisorSortKey, type SortDir } from "./advisorSort";
-import { BlockCard, NoData } from "./BlockCard";
 
 interface Column {
   key: AdvisorSortKey;

@@ -1,6 +1,7 @@
 "use client";
 
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { BlockCard, NoData } from "@/components/shared/categories/BlockCard";
 import {
   ChartContainer,
   ChartTooltip,
@@ -8,7 +9,6 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import type { OverviewData } from "@/domain/types";
-import { BlockCard, NoData } from "./BlockCard";
 
 const CONFIG: ChartConfig = {
   avgSatisfaction: { label: "Avg overall satisfaction (out of 5)", color: "var(--chart-1)" },

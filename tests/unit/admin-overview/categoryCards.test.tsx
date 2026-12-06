@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { OverviewData } from "@/domain/types";
-import { BAND_BAR, scoreBand } from "@/features/admin-overview/categoryBand";
+import { BAND_BAR, scoreBand } from "@/components/shared/categories/categoryBand";
 import { CategoryScores } from "@/features/admin-overview/CategoryScores";
 
 afterEach(cleanup);
