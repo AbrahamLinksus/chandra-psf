@@ -16,7 +16,7 @@ scope guard enforces it). `Frozen:` lists the shared code the foundation builds;
 task that claims a frozen path itself may change it. Work that touches every feature is one
 wire-up task at the end, not an edit inside each feature.
 
-Size: phase 1 medium (cap 15) · 12 tasks, all Done · phase 2 (CR-1) large (cap 30) · 31 tasks (one over: see T-18 `Why separate`) · CR-2: +T-37r review fixes, +4 tasks T-38…T-41 (each with `Why separate`) · CR-3: +7 tasks T-45…T-51 in M7 (each with `Why separate`) · production gate: `docs/PRODUCTION.md`
+Size: phase 1 medium (cap 15) · 12 tasks, all Done · phase 2 (CR-1) large (cap 30) · 31 tasks (one over: see T-18 `Why separate`) · CR-2: +T-37r review fixes, +4 tasks T-38…T-41 (each with `Why separate`) · CR-3: +7 tasks T-45…T-51 in M7 (each with `Why separate`) · CR-4: +T-53 in M8 (Overall score card) · production gate: `docs/PRODUCTION.md`
 
 Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/app/providers.tsx, src/app/globals.css, src/app/admin/layout.tsx, src/app/support/layout.tsx, src/components/ui/**, src/components/shared/**, src/hooks/**, src/data/access/**, src/data/remote/**, src/domain/types.ts, src/domain/schemas.ts, src/domain/questionnaire.ts, src/domain/answers.ts, src/domain/time.ts, src/domain/visitStatus.ts, src/domain/constants.ts, src/domain/visibility.ts, src/domain/alertRules.ts, src/domain/roles.ts, src/domain/jobCardInput.ts, src/domain/models.ts, src/domain/passwordPolicy.ts, src/domain/retention.ts, src/domain/erasure.ts, src/config/env.ts, src/server/env.ts, src/server/log.ts, src/server/ctx.ts, src/server/scope.ts, src/server/audit.ts, src/server/tokens.ts, src/server/rateLimit.ts, src/server/erasure.ts, src/server/csv.ts, src/server/createServerDataAccess.ts, src/server/db/**, src/server/auth/**, src/server/rpc/index.ts, src/app/api/rpc/**, src/proxy.ts, drizzle/**, drizzle.config.ts, vercel.json, scripts/migrate.ts, scripts/admin.ts, tests/support/**, gate configs (tsconfig.json; eslint.config.mjs; prettier config; .dependency-cruiser.cjs; vitest.config.ts; playwright.config.ts; postcss.config.mjs; components.json; scripts/check.sh; .env.example)
 
@@ -1026,3 +1026,19 @@ Frozen: package.json, pnpm-lock.yaml, next.config.ts, src/app/layout.tsx, src/ap
   - [x] .devteam/scopes.json architect write list includes docs/LLD-phase2-*.md (D-60)
   - [x] s28 moved verbatim to docs/LLD-phase2-reports.md with the same section numbers; docs/LLD-phase2.md keeps a one-line pointer and is <= 400 lines; cross-refs (HLD, ARCHITECTURE, WALKTHROUGH headers "s15-s27") updated
 - Result: approved 2026-12-06 · s28 in docs/LLD-phase2-reports.md (136 lines); LLD-phase2 387 design lines (439 with changelog); HLD/ARCHITECTURE/WALKTHROUGH refs updated; architect scope += docs/LLD-phase2-*.md
+
+## M8 · Overall score (CR-4)
+
+### T-53 · Overall score card on the Overview (PSF mark sheet)
+- Owner: frontend-coder
+- Depends on: —
+- Files: src/domain/metrics/overallScore.ts, src/domain/metrics/overview.ts, src/domain/types.ts (frozen: adds `overall: { score: number | null; responses: number }` to `OverviewData`), src/components/shared/categories/**, src/features/admin-overview/**, tests/unit/domain/metrics/**, tests/unit/admin-overview/**, tests/e2e/admin-overview/**
+- Context: SPEC US-37, F-5 block 3a and "Overall score", §5 F-5 rows (Overall), §5.2 S-39 S-40 S-41 · D-61, D-53 · LLD §1.4, §6 · files: src/domain/questionnaire.ts, src/domain/metrics/{scores,categories,overview}.ts, src/domain/types.ts, src/components/shared/categories/*, src/features/admin-overview/{CategoryScores,OverviewBlocks}.tsx · read node_modules/next/dist/docs only if a route or page file is touched
+- Why separate: one slice end to end (pure mark-sheet function, one new field on `OverviewData`, the card); no server, RPC or migration change because the Overview is computed from the same analytics rows.
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Pure `overallScore(answers[])` in `src/domain/metrics/overallScore.ts` (marks: rating 1/2/3/4/5 = 0.1/0.3/0.5/0.7/1, Yes/Partially/No = 1/0.5/0, Yes/No = 1/0, Q3 reversed; Q1 – Q9 only, follow-ups and Q10 never scored, unanswered adds nothing to either side): S-39 two responses → 10.4 of 18 → **58**; response A alone → 8.2 of 9 → **91**; S-40 A with Q3 = Yes → 7.2 of 9 → **80**; no responses or no scoreable answers → `null`
+  - [ ] Overview, Last 30 days with responses A and B: the Category scores grid shows a 6th card "Overall" in the empty slot with "58 /100", "based on 2 responses" (singular "1 response" for one) and the note "Scored with the PSF mark sheet", in a colour different from the five category cards and from the score-band colours; the five category cards, KPI tiles and advisor table show the same numbers as before (e.g. Pricing & Value 43.8); the card follows every filter (date, branch, vehicle type, model, advisor) and has no side panel
+  - [ ] S-41: filters matching nothing → the Overall card shows "—" with the note, never 0 /100, NaN or ∞
+  - [ ] Scope: the advisor report page, print layout and Matrix are unchanged (their category grid has no Overall card; existing advisor-report tests pass untouched); `analytics` RPC and server code untouched
+  - [ ] 360 px and 1440 px screenshots of the Overview with the Overall card in `.results/T-53/`; `scripts/check.sh` passes

@@ -21,6 +21,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
   outputDir: "test-results",
+  // One next server + single-threaded PGlite: cap parallelism (override with E2E_WORKERS).
+  workers: Number(process.env["E2E_WORKERS"] ?? 4),
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
