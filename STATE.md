@@ -7,15 +7,15 @@
 | Problem | Mobile-first post-service feedback (PSF) system for Chandra Honda: WhatsApp links → step form → admin analytics + alerts. Demo phase = clickable UI on mock data, built to become fully interactive later. |
 | Repo | AbrahamLinksus/chandra-psf (public) |
 | Local folder | C:/Users/Jake/chandraProject (Windows 11, Git Bash; worktrees in C:/Users/Jake/chandraProject-wt/; start sessions in C:/Users/Jake/chandraProject) |
-| Status | In progress (M8) |
+| Status | Complete |
 | Stage | 7 Build — M7 approved (D-59) |
 | Design | one design step (one Next.js app, no outside services) |
 | Plugin | dev-team-setup 1.1.0 |
 | Runners | on |
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
-| Milestone | M8 · Overall score (CR-4) — 0/1 |
-| Next step | M8: T-53 Overall score card (wip/T-53) → card. Playwright now runs 4 workers by default (E2E_WORKERS). |
+| Milestone | M8 · Overall score (CR-4) — done |
+| Next step | Nothing open. At the next milestone docs pass: align SPEC S-41 wording with D-64 (empty state hides the grid). Owner: Production env vars on Vercel. Later work: /setup-project fix or add. |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |
