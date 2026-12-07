@@ -7,15 +7,15 @@
 | Problem | Mobile-first post-service feedback (PSF) system for Chandra Honda: WhatsApp links → step form → admin analytics + alerts. Demo phase = clickable UI on mock data, built to become fully interactive later. |
 | Repo | AbrahamLinksus/chandra-psf (public) |
 | Local folder | C:/Users/Jake/chandraProject (Windows 11, Git Bash; worktrees in C:/Users/Jake/chandraProject-wt/; start sessions in C:/Users/Jake/chandraProject) |
-| Status | In progress (M8) |
+| Status | In progress (CR-4 merge blocked) |
 | Stage | 7 Build — M7 approved (D-59) |
 | Design | one design step (one Next.js app, no outside services) |
 | Plugin | dev-team-setup 1.1.0 |
 | Runners | on |
 | Owner mode | developer |
 | Size | large (phase 2) · signals: backend, auth, database, multi-user, deployment · 31 tasks |
-| Milestone | M8 · Overall score (CR-4) — 0/1 |
-| Next step | M8: T-53 Overall score card in progress → card → M8 done. |
+| Milestone | M8 · Overall score (CR-4) — CR approved, not merged |
+| Next step | CR-4 (docs only) cannot merge: check.sh fails on 6-7 older e2e specs since 2026-12-07 (admin-overview, advisorReportPeriod, admin-alerts, admin-responses, walkthrough screens) on an idle machine; suspected date drift. Debug on main, fix, then merge CR-4 and build T-53 (wip/T-53 created from main, needs sync after CR-4). |
 | Started | 2026-11-21 17:35 +05:30 · Budget 0 (no cap) |
 | Approval mode | batch-low-risk (D-49 overnight autopilot ended at the handover card, which needs the owner) |
 | Cost mode | fast (owner 2026-11-26: speed until the demo; minors later) |
