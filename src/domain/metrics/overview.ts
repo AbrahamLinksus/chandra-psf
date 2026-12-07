@@ -2,6 +2,7 @@ import type { AnalyticsInput, AnswerMap, Filters, Metric, OverviewData } from ".
 import { buildAdvisors } from "./advisors";
 import { buildCategories } from "./categories";
 import { matches, previousPeriod } from "./filters";
+import { overallScore } from "./overallScore";
 import { callbacks, responseRate } from "./rates";
 import { avgRating, delta, yesPercent } from "./stats";
 import { buildTrend } from "./trend";
@@ -45,6 +46,10 @@ export function computeOverview(
   const rows = inScope(input, f);
   return {
     kpis: { ...kpisFor(input, f), openAlerts: input.openAlerts },
+    overall: {
+      score: overallScore(rows.map((r) => r.response.answers)),
+      responses: rows.length,
+    },
     categoryScores: buildCategories(rows.map((r) => r.response.answers)),
     trend: buildTrend(
       rows.map((r) => ({ serviceDate: r.jobCard.serviceDate, answers: r.response.answers })),

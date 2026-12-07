@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import type { OverviewData } from "@/domain/types";
 import { BAND_BAR, scoreBand } from "./categoryBand";
 import { CategoryPanel } from "./CategoryPanel";
+import { OverallCard } from "./OverallCard";
 
 type Category = OverviewData["categoryScores"][number];
 
@@ -69,9 +70,12 @@ function CategoryCard({
 export function CategoryCardGrid({
   scores,
   responseCount,
+  overall,
 }: {
   scores: OverviewData["categoryScores"];
   responseCount?: number;
+  /** Adds the Overall score tile as the last card (Overview only). */
+  overall?: OverviewData["overall"];
 }) {
   const [selected, setSelected] = useState<number | undefined>(undefined);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -90,6 +94,7 @@ export function CategoryCardGrid({
             }}
           />
         ))}
+        {overall !== undefined && <OverallCard overall={overall} />}
       </ul>
       <CategoryPanel
         category={category}

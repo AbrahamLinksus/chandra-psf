@@ -189,6 +189,8 @@ export interface OverviewData {
     callbacks: Metric;
     openAlerts: number;
   };
+  /** Overall score /100 on the PSF mark sheet (D-61); null when nothing scoreable is answered. */
+  overall: { score: number | null; responses: number };
   /** Steps 1-5; `questions` is empty when there are no responses in scope. */
   categoryScores: {
     step: number;

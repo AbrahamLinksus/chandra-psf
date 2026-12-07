@@ -4,10 +4,16 @@ import { CategoryCardGrid } from "@/components/shared/categories/CategoryCardGri
 import type { OverviewData } from "@/domain/types";
 import { BlockCard } from "@/components/shared/categories/BlockCard";
 
-export function CategoryScores({ scores }: { scores: OverviewData["categoryScores"] }) {
+export function CategoryScores({
+  scores,
+  overall,
+}: {
+  scores: OverviewData["categoryScores"];
+  overall?: OverviewData["overall"];
+}) {
   return (
     <BlockCard title="Category scores" className="lg:col-span-2 xl:col-span-3">
-      <CategoryCardGrid scores={scores} />
+      <CategoryCardGrid scores={scores} {...(overall === undefined ? {} : { overall })} />
     </BlockCard>
   );
 }

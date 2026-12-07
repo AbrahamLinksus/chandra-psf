@@ -22,6 +22,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-overall: var(--overall);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-danger: var(--danger);
@@ -60,6 +61,7 @@
   --accent-foreground: oklch(0.279 0.037 260);
   /* Status tokens: distinct from the brand red (hue 29, orange-leaning).
      Danger is a darker, crimson/rose red (hue 5) so alerts never read as brand buttons. */
+  --overall: oklch(0.45 0.16 255);
   --success: oklch(0.45 0.13 150);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.82 0.17 80);
@@ -95,6 +97,7 @@
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
+  --overall: oklch(0.75 0.13 250);
   --success: oklch(0.7 0.16 150);
   --success-foreground: oklch(0.145 0 0);
   --warning: oklch(0.82 0.17 80);

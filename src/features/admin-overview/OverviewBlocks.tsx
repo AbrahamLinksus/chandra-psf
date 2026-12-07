@@ -30,7 +30,7 @@ export function OverviewBlocks(props: {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
       <TrendChart trend={data.trend} />
-      <CategoryScores scores={data.categoryScores} />
+      <CategoryScores scores={data.categoryScores} overall={data.overall} />
       <AdvisorTable advisors={data.advisors} showBranch={showBranch} range={range} />
     </div>
   );
